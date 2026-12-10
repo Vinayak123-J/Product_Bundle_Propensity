@@ -8,7 +8,7 @@
 			"args": [
 				"-m",
 				"uvicorn",
-				"backend.main:app",
+				"bundle_propensity.api.main:app",
 				"--host",
 				"127.0.0.1",
 				"--port",
@@ -17,14 +17,14 @@
 			"isBackground": true
 		},
 		{
-			"label": "Run Product Bundle Frontend",
+			"label": "Run Product Bundle Dashboard",
 			"type": "shell",
 			"command": ".venv\\Scripts\\python.exe",
 			"args": [
 				"-m",
 				"streamlit",
 				"run",
-				"frontend/streamlit_app.py",
+				"src/bundle_propensity/dashboard/streamlit_app.py",
 				"--server.address=127.0.0.1",
 				"--server.port=8501"
 			],

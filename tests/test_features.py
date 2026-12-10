@@ -1,27 +1,45 @@
+import pickle
 import unittest
 
 import pandas as pd
 
-from bundle_propensity.config import get_settings
-from bundle_propensity.data.cleanse import clean_retail_dataframe
-from bundle_propensity.features.customer_features import (
+from bundle_propensity.config import PROJECT_ROOT, get_settings
+from bundle_propensity.pipeline.data.cleanse import clean_retail_dataframe
+from bundle_propensity.pipeline.features.customer_features import (
     CUSTOMER_FEATURE_COLUMNS,
     build_customer_bundle_dataset,
 )
-from bundle_propensity.features.product_features import FEATURE_COLUMNS, build_pair_features
+from bundle_propensity.pipeline.features.product_features import (
+    FEATURE_COLUMNS,
+    build_pair_features,
+)
 
 
 class TestConfigAndPaths(unittest.TestCase):
-    def test_expected_project_artifacts_exist(self):
+    def test_config_points_to_root_data_and_artifacts(self):
         settings = get_settings()
+        self.assertEqual(settings.data_dir, PROJECT_ROOT / "data")
+        self.assertEqual(settings.artifacts_dir, PROJECT_ROOT / "artifacts")
         self.assertTrue(settings.raw_retail_path.exists())
         self.assertTrue(settings.cleaned_transactions_path.exists())
         self.assertTrue(settings.customer_features_path.exists())
         self.assertTrue(settings.product_catalogue_path.exists())
         self.assertTrue(settings.propensity_model_path.exists())
         self.assertTrue(settings.recommender_model_path.exists())
+        self.assertTrue(settings.feature_scalers_path.exists())
         self.assertTrue(settings.model_metrics_path.exists())
         self.assertTrue(settings.association_rules_path.exists())
+
+    def test_all_three_pickle_models_load(self):
+        settings = get_settings()
+        for path in (
+            settings.propensity_model_path,
+            settings.recommender_model_path,
+            settings.feature_scalers_path,
+        ):
+            with path.open("rb") as f:
+                obj = pickle.load(f)
+            self.assertIsNotNone(obj)
 
 
 class TestDataCleansingAndFeatures(unittest.TestCase):

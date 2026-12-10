@@ -1,17 +1,13 @@
-import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
+from bundle_propensity.dashboard import api_client
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-FRONTEND_DIR = PROJECT_ROOT / "frontend"
-if str(FRONTEND_DIR) not in sys.path:
-    sys.path.insert(0, str(FRONTEND_DIR))
-
-import api_client  # noqa: E402
-
+DASHBOARD_ENTRY = PROJECT_ROOT / "src" / "bundle_propensity" / "dashboard" / "streamlit_app.py"
 
 MOCK_OVERVIEW = {
     "customer_records": 5294,
@@ -45,7 +41,7 @@ class TestStreamlitApp(unittest.TestCase):
                 },
             ),
         ):
-            at = AppTest.from_file(str(FRONTEND_DIR / "streamlit_app.py"), default_timeout=15).run()
+            at = AppTest.from_file(str(DASHBOARD_ENTRY), default_timeout=15).run()
             self.assertFalse(at.exception)
             self.assertEqual(at.metric[0].value, "5,294")
 

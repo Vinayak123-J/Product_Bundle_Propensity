@@ -1,9 +1,9 @@
 import unittest
 
-from backend.dependencies import get_analytics_service, get_propensity_service
-from backend.main import create_app
-from backend.schemas.prediction import CustomerData
-from backend.services.recommendation_service import (
+from bundle_propensity.api.dependencies import get_analytics_service, get_propensity_service
+from bundle_propensity.api.main import create_app
+from bundle_propensity.api.schemas.prediction import CustomerData
+from bundle_propensity.api.services.recommendation_service import (
     customer_analytics,
     customer_ids,
     personalized_recommendations,
