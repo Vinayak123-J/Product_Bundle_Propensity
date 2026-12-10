@@ -8,15 +8,80 @@ st.set_page_config(
 )
 
 st.session_state.setdefault("customer_intelligence_customer_id", None)
+st.session_state.setdefault("auth_token", None)
+st.session_state.setdefault("auth_user", None)
 
-pages = {
-    "Overview & data": [
+is_authenticated = bool(st.session_state.get("auth_token"))
+current_user = st.session_state.get("auth_user") or {}
+
+if not is_authenticated:
+    current_page = st.navigation(
+        [
+            st.Page(
+                "app_pages/login.py",
+                title="Sign in",
+                icon=":material/login:",
+                url_path="login",
+                default=True,
+                help="Sign in with your username and password to access Bundle Store and Analytics.",
+            )
+        ],
+        position="sidebar",
+    )
+    st.sidebar.caption("Bundle Propensity AI")
+    st.title(current_page.title, icon=current_page.icon)
+    current_page.run()
+else:
+    bundle_pages = [
+        st.Page(
+            "app_pages/bundle_store.py",
+            title="Bundle Store",
+            icon=":material/storefront:",
+            url_path="bundle_store",
+            default=True,
+            help=(
+                "Browse saved bundles with search, status and discount filters, pricing, "
+                "and full supporting evidence."
+            ),
+        ),
+        st.Page(
+            "app_pages/create_bundle.py",
+            title="Create Bundle",
+            icon=":material/add_shopping_cart:",
+            url_path="create_bundle",
+            help=(
+                "Pick a customer or product, review model/rule-backed bundle suggestions, "
+                "set a discount, and save a draft."
+            ),
+        ),
+        st.Page(
+            "app_pages/decision_engine.py",
+            title="Decision Engine",
+            icon=":material/psychology:",
+            url_path="decision_engine",
+            help=(
+                "Decide offer vs. no-offer per customer, inspect real evidence, view "
+                "zero-leakage backtest proof, and simulate profit."
+            ),
+        ),
+    ]
+    if current_user.get("role") == "admin":
+        bundle_pages.append(
+            st.Page(
+                "app_pages/manage_bundles.py",
+                title="Manage Bundles",
+                icon=":material/admin_panel_settings:",
+                url_path="manage_bundles",
+                help="Admin workspace to edit, approve, archive, and export saved bundles.",
+            )
+        )
+
+    analytics_pages = [
         st.Page(
             "app_pages/overview.py",
             title="Executive overview",
             icon=":material/dashboard:",
             url_path="overview",
-            default=True,
             help=(
                 "High-level KPIs, target bundle rate, best classifier summary, and "
                 "customer bundle outcome split."
@@ -52,8 +117,6 @@ pages = {
                 "invalid records removed."
             ),
         ),
-    ],
-    "Features & baskets": [
         st.Page(
             "app_pages/feature_engineering.py",
             title="Feature engineering",
@@ -94,8 +157,6 @@ pages = {
                 "antecedent basket filters."
             ),
         ),
-    ],
-    "Models & evaluation": [
         st.Page(
             "app_pages/model_comparison.py",
             title="Model comparison",
@@ -116,8 +177,6 @@ pages = {
                 "matrix, and recommender metrics."
             ),
         ),
-    ],
-    "Predictions & intelligence": [
         st.Page(
             "app_pages/propensity_prediction.py",
             title="Propensity prediction",
@@ -158,13 +217,21 @@ pages = {
                 "personalized 30-day product predictions."
             ),
         ),
-    ],
-}
+    ]
 
-current_page = st.navigation(pages, position="sidebar")
+    pages = {
+        "Bundles": bundle_pages,
+        "Analytics": analytics_pages,
+    }
+    current_page = st.navigation(pages, position="sidebar")
 
-st.sidebar.caption("Bundle Propensity AI")
-st.title(current_page.title, icon=current_page.icon)
-st.caption("Interactive analytics for customer bundle likelihood and cross-sell recommendations")
+    with st.sidebar:
+        st.caption(f"Signed in as **{current_user.get('username', 'user')}** ({current_user.get('role', 'viewer')})")
+        if st.button("Sign out", icon=":material/logout:", key="sidebar_signout"):
+            st.session_state["auth_token"] = None
+            st.session_state["auth_user"] = None
+            st.rerun()
 
-current_page.run()
+    st.title(current_page.title, icon=current_page.icon)
+    st.caption("Product Bundle Store, Decision Engine, and Retail Analytics")
+    current_page.run()

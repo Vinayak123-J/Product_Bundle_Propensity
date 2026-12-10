@@ -21,11 +21,85 @@ def _get_session() -> requests.Session:
     return requests.Session()
 
 
-def _get_json(path: str, params: dict[str, Any] | None = None, timeout: int = 30) -> dict[str, Any]:
-    response = _get_session().get(f"{get_api_url()}{path}", params=params, timeout=timeout)
+def extract_api_error(error: requests.RequestException) -> str:
+    """Extract a readable server error detail from a Requests exception."""
+    response = getattr(error, "response", None)
+    if response is not None:
+        try:
+            body = response.json()
+            if isinstance(body, dict) and body.get("detail"):
+                return str(body["detail"])
+        except ValueError:
+            pass
+        return f"HTTP {response.status_code}: {response.text[:200]}"
+    return str(error)
+
+
+def _auth_headers(token: str | None) -> dict[str, str]:
+    if token:
+        return {"Authorization": f"Bearer {token}"}
+    return {}
+
+
+def _get_json(
+    path: str,
+    params: dict[str, Any] | None = None,
+    timeout: int = 30,
+    token: str | None = None,
+) -> dict[str, Any]:
+    response = _get_session().get(
+        f"{get_api_url()}{path}",
+        params=params,
+        headers=_auth_headers(token),
+        timeout=timeout,
+    )
     response.raise_for_status()
     return response.json()
 
+
+def _post_json(
+    path: str,
+    payload: dict[str, Any] | None = None,
+    timeout: int = 30,
+    token: str | None = None,
+) -> dict[str, Any]:
+    response = _get_session().post(
+        f"{get_api_url()}{path}",
+        json=payload,
+        headers=_auth_headers(token),
+        timeout=timeout,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+def _patch_json(
+    path: str,
+    payload: dict[str, Any],
+    timeout: int = 30,
+    token: str | None = None,
+) -> dict[str, Any]:
+    response = _get_session().patch(
+        f"{get_api_url()}{path}",
+        json=payload,
+        headers=_auth_headers(token),
+        timeout=timeout,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+# --- Auth ---
+
+def login_user(username: str, password: str) -> dict[str, Any]:
+    return _post_json("/auth/login", {"username": username, "password": password}, timeout=10)
+
+
+def fetch_current_user(token: str) -> dict[str, Any]:
+    return _get_json("/auth/me", timeout=5, token=token)
+
+
+# --- Health & Analytics ---
 
 def fetch_health() -> dict[str, Any]:
     return _get_json("/health", timeout=5)
@@ -76,14 +150,10 @@ def fetch_prediction_history(limit: int = 100) -> dict[str, Any]:
 
 
 def post_prediction(payload: dict[str, Any]) -> dict[str, Any]:
-    response = _get_session().post(
-        f"{get_api_url()}/predict",
-        json=payload,
-        timeout=10,
-    )
-    response.raise_for_status()
-    return response.json()
+    return _post_json("/predict", payload=payload, timeout=10)
 
+
+# --- Products & Customers ---
 
 @st.cache_data(ttl="2m", show_spinner=False)
 def fetch_products(
@@ -132,7 +202,106 @@ def fetch_customer_recommendations(customer_id: int, top_n: int = 10) -> dict[st
     )
 
 
-def fetch_csv_bytes(path: str, timeout: int = 30) -> bytes:
-    response = _get_session().get(f"{get_api_url()}{path}", timeout=timeout)
+def fetch_csv_bytes(path: str, timeout: int = 30, token: str | None = None) -> bytes:
+    response = _get_session().get(
+        f"{get_api_url()}{path}",
+        headers=_auth_headers(token),
+        timeout=timeout,
+    )
     response.raise_for_status()
     return response.content
+
+
+# --- Bundle Store ---
+
+def fetch_bundles(
+    token: str,
+    *,
+    status: str | None = None,
+    search: str | None = None,
+    min_discount: float | None = None,
+    max_discount: float | None = None,
+    limit: int = 100,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {"limit": limit}
+    if status and status != "all":
+        params["status"] = status
+    if search and search.strip():
+        params["search"] = search.strip()
+    if min_discount is not None:
+        params["min_discount"] = min_discount
+    if max_discount is not None:
+        params["max_discount"] = max_discount
+    return _get_json("/bundles", params=params, timeout=15, token=token)
+
+
+def fetch_bundle_detail(token: str, bundle_id: str) -> dict[str, Any]:
+    return _get_json(f"/bundles/{bundle_id}", timeout=15, token=token)
+
+
+def generate_bundle_suggestions(
+    token: str,
+    *,
+    customer_id: int | None = None,
+    stock_code: str | None = None,
+    limit: int = 5,
+) -> dict[str, Any]:
+    payload: dict[str, Any] = {"limit": limit}
+    if customer_id is not None:
+        payload["customer_id"] = int(customer_id)
+    if stock_code and stock_code.strip():
+        payload["stock_code"] = stock_code.strip()
+    return _post_json("/bundles/generate", payload=payload, timeout=30, token=token)
+
+
+def create_bundle(token: str, payload: dict[str, Any]) -> dict[str, Any]:
+    return _post_json("/bundles", payload=payload, timeout=15, token=token)
+
+
+def update_bundle(token: str, bundle_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    return _patch_json(f"/bundles/{bundle_id}", payload=payload, timeout=15, token=token)
+
+
+def approve_bundle(token: str, bundle_id: str) -> dict[str, Any]:
+    return _post_json(f"/bundles/{bundle_id}/approve", timeout=15, token=token)
+
+
+def archive_bundle(token: str, bundle_id: str) -> dict[str, Any]:
+    return _post_json(f"/bundles/{bundle_id}/archive", timeout=15, token=token)
+
+
+def export_bundles_csv(
+    token: str,
+    *,
+    status: str | None = None,
+    search: str | None = None,
+) -> bytes:
+    params: dict[str, Any] = {}
+    if status and status != "all":
+        params["status"] = status
+    if search and search.strip():
+        params["search"] = search.strip()
+    response = _get_session().get(
+        f"{get_api_url()}/bundles/export.csv",
+        params=params,
+        headers=_auth_headers(token),
+        timeout=15,
+    )
+    response.raise_for_status()
+    return response.content
+
+
+# --- Decision Engine ---
+
+@st.cache_data(ttl="2m", show_spinner=False)
+def fetch_decision_for_customer(token: str, customer_id: int) -> dict[str, Any]:
+    return _get_json(f"/decision-engine/customers/{customer_id}", timeout=60, token=token)
+
+
+@st.cache_data(ttl="5m", show_spinner=False)
+def fetch_decision_backtest(token: str) -> dict[str, Any]:
+    return _get_json("/decision-engine/backtest", timeout=15, token=token)
+
+
+def simulate_decision_profit(token: str, payload: dict[str, Any]) -> dict[str, Any]:
+    return _post_json("/decision-engine/simulate", payload=payload, timeout=15, token=token)
