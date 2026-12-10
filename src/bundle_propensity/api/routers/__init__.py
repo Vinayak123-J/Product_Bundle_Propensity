@@ -2,6 +2,7 @@
 
 from bundle_propensity.api.routers import (
     analytics,
+    assistant,
     auth,
     bundles,
     customers,
@@ -13,6 +14,7 @@ from bundle_propensity.api.routers import (
 
 __all__ = [
     "analytics",
+    "assistant",
     "auth",
     "bundles",
     "customers",

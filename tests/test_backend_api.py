@@ -50,6 +50,9 @@ class TestBackendServices(unittest.TestCase):
             "/decision-engine/customers/{customer_id}",
             "/decision-engine/backtest",
             "/decision-engine/simulate",
+            "/assistant/chat",
+            "/assistant/history",
+            "/assistant/sessions",
         }
         self.assertTrue(expected.issubset(paths))
 

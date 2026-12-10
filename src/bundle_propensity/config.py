@@ -64,6 +64,11 @@ class Settings:
     bootstrap_viewer_user: str
     bootstrap_viewer_password: str
 
+    llm_provider: str
+    llm_api_key: str
+    llm_model: str
+    llm_base_url: str
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
@@ -116,4 +121,8 @@ def get_settings() -> Settings:
         bootstrap_admin_password=os.getenv("BOOTSTRAP_ADMIN_PASSWORD", ""),
         bootstrap_viewer_user=os.getenv("BOOTSTRAP_VIEWER_USER", ""),
         bootstrap_viewer_password=os.getenv("BOOTSTRAP_VIEWER_PASSWORD", ""),
+        llm_provider=os.getenv("LLM_PROVIDER", "none").strip().lower(),
+        llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
+        llm_model=os.getenv("LLM_MODEL", "").strip(),
+        llm_base_url=os.getenv("LLM_BASE_URL", "").strip(),
     )

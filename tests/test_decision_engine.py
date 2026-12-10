@@ -3,10 +3,8 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from bundle_propensity.api.dependencies import (
-    get_decision_engine_service,
-    get_propensity_service,
-)
+from bundle_propensity.api.dependencies import get_propensity_service
+from bundle_propensity.api.services.decision_engine_service import DecisionEngineService
 from bundle_propensity.api.services.recommendation_service import load_transactions
 from bundle_propensity.pipeline.backtest_decision_engine import run_leakage_free_backtest
 from bundle_propensity.pipeline.decision_engine import (
@@ -89,7 +87,7 @@ class TestDecisionEngineAndLeakage(unittest.TestCase):
             self.assertEqual(strat_a["avg_bundle_price"], strat_b["avg_bundle_price"])
 
     def test_live_decision_engine_decide_and_no_offer_gating(self):
-        service = get_decision_engine_service()
+        service = DecisionEngineService(get_propensity_service())
         tx = load_transactions()
         invoice_counts = tx.groupby("CustomerID")["InvoiceNo"].nunique()
         single_invoice_cid = int(invoice_counts[invoice_counts == 1].index[0])

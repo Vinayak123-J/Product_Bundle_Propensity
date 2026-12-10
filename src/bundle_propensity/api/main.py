@@ -19,6 +19,7 @@ from bundle_propensity.api.dependencies import (
 )
 from bundle_propensity.api.routers import (
     analytics,
+    assistant,
     auth,
     bundles,
     customers,
@@ -34,6 +35,7 @@ from bundle_propensity.db import (
     DuplicateBundleError,
     DuplicateUserError,
     UserNotFoundError,
+    UserRepository,
     ValidationError,
 )
 
@@ -54,7 +56,7 @@ async def lifespan(_app: FastAPI):
     _configure_logging()
     get_propensity_service()
     store = get_mongo_store()
-    bootstrap_users_from_settings(get_user_repository(), get_app_settings())
+    bootstrap_users_from_settings(UserRepository(store), get_app_settings())
     logger.info("API startup complete (mongodb_connected=%s)", store.is_connected)
     yield
 
@@ -141,6 +143,7 @@ def create_app() -> FastAPI:
     application.include_router(auth.router)
     application.include_router(bundles.router)
     application.include_router(decision_engine.router)
+    application.include_router(assistant.router)
     application.include_router(predictions.router)
     application.include_router(products.router)
     application.include_router(customers.router)

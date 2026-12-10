@@ -1,5 +1,9 @@
 """Pydantic request and response schemas for the API."""
 
+from bundle_propensity.api.schemas.assistant import (
+    AssistantChatRequest,
+    AssistantChatResponse,
+)
 from bundle_propensity.api.schemas.auth import (
     LoginRequest,
     LoginResponse,
@@ -23,6 +27,8 @@ from bundle_propensity.api.schemas.prediction import (
 )
 
 __all__ = [
+    "AssistantChatRequest",
+    "AssistantChatResponse",
     "BundleCreateRequest",
     "BundleDetailResponse",
     "BundleGenerateRequest",

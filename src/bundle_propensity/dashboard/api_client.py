@@ -305,3 +305,25 @@ def fetch_decision_backtest(token: str) -> dict[str, Any]:
 
 def simulate_decision_profit(token: str, payload: dict[str, Any]) -> dict[str, Any]:
     return _post_json("/decision-engine/simulate", payload=payload, timeout=15, token=token)
+
+
+# --- AI Assistant ---
+
+def send_assistant_chat(
+    token: str,
+    *,
+    message: str,
+    session_id: str | None = None,
+    confirm_draft: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    payload: dict[str, Any] = {"message": message}
+    if session_id:
+        payload["session_id"] = session_id
+    if confirm_draft is not None:
+        payload["confirm_draft"] = confirm_draft
+    return _post_json("/assistant/chat", payload=payload, timeout=60, token=token)
+
+
+def fetch_assistant_history(token: str, session_id: str) -> dict[str, Any]:
+    return _get_json("/assistant/history", params={"session_id": session_id}, timeout=15, token=token)
+

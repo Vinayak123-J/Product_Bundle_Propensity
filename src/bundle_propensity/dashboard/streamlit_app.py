@@ -64,6 +64,16 @@ else:
                 "zero-leakage backtest proof, and simulate profit."
             ),
         ),
+        st.Page(
+            "app_pages/assistant.py",
+            title="Assistant",
+            icon=":material/smart_toy:",
+            url_path="assistant",
+            help=(
+                "Chat with the read-only bundle assistant grounded in real customer "
+                "history, rules, model scores, and the Bundle Store."
+            ),
+        ),
     ]
     if current_user.get("role") == "admin":
         bundle_pages.append(
