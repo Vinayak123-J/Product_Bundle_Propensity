@@ -11,8 +11,10 @@ from streamlit.testing.v1 import AppTest
 
 from bundle_propensity.api import dependencies
 from bundle_propensity.api.main import create_app
+from bundle_propensity.api.services.analytics_service import AnalyticsService
 from bundle_propensity.api.services.bundle_service import BundleService
 from bundle_propensity.api.services.decision_engine_service import DecisionEngineService
+from bundle_propensity.api.services.propensity_service import PropensityService
 from bundle_propensity.assistant import (
     AssistantService,
     AssistantToolkit,
@@ -272,6 +274,34 @@ class TestAssistantApiAndGuardrails(unittest.TestCase):
         self.assertIn("How good is the model?", usr)
         self.assertNotIn("auth_secret", usr)
         self.assertNotIn("mongodb_uri", usr)
+
+    def test_assistant_reports_missing_data_honestly(self):
+        missing_path = PROJECT_ROOT / "artifacts" / "does_not_exist"
+        missing_cfg = Settings(
+            **{
+                **self.test_settings.__dict__,
+                "propensity_model_path": missing_path / "missing.pkl",
+                "model_metrics_path": missing_path / "metrics.json",
+                "model_comparison_path": missing_path / "comparison.json",
+                "decision_engine_backtest_path": missing_path / "backtest.json",
+                "recommender_metrics_path": missing_path / "rec_metrics.json",
+            }
+        )
+        missing_prop = PropensityService(model_path=missing_cfg.propensity_model_path)
+        missing_de = DecisionEngineService(missing_prop, missing_cfg)
+        missing_bundle = BundleService(self.bundle_repo, missing_de)
+        missing_analytics = AnalyticsService(missing_cfg)
+        toolkit = AssistantToolkit(
+            decision_service=missing_de,
+            bundle_service=missing_bundle,
+            analytics_service=missing_analytics,
+        )
+        svc = AssistantService(toolkit=toolkit, chat_repo=self.chat_repo, settings=missing_cfg)
+        res = svc.chat(username="chat_viewer", message="How good is the model?", session_id="s-missing")
+        self.assertIn("missing", res["reply"].lower())
+        rec_res = svc.chat(username="chat_viewer", message="Suggest a bundle for customer 17841", session_id="s-missing")
+        self.assertFalse(rec_res["evidence_used"][0]["available"])
+        self.assertIn("not found", rec_res["reply"].lower())
 
     def test_assistant_dashboard_page_renders_and_chats(self):
         with (

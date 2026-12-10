@@ -29,9 +29,12 @@ class TestStep2ApiAuthBundlesAndDecisionEngine(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         base = get_settings()
-        cls.store = MongoStore(uri=base.mongodb_uri, database=cls.TEST_DB)
-        if not cls.store.is_connected:
+        probe = MongoStore(uri=base.mongodb_uri, database=cls.TEST_DB)
+        if not probe.is_connected:
             raise unittest.SkipTest("Local MongoDB server is not running.")
+        probe.client.drop_database(cls.TEST_DB)
+        probe.client.close()
+        cls.store = MongoStore(uri=base.mongodb_uri, database=cls.TEST_DB)
 
         cls.test_settings = Settings(
             **{
@@ -183,7 +186,16 @@ class TestStep2ApiAuthBundlesAndDecisionEngine(unittest.TestCase):
         )
         self.assertEqual(dup.status_code, 409)
 
-        # Viewer cannot edit, approve, or archive
+        # Viewer cannot create users, edit, approve, or archive
+        self.assertEqual(
+            requests.post(
+                f"{self.base_url}/auth/users",
+                json={"username": "new_user", "password": "Password123", "role": "viewer"},
+                headers=viewer_headers,
+                timeout=5,
+            ).status_code,
+            403,
+        )
         self.assertEqual(
             requests.patch(
                 f"{self.base_url}/bundles/{bundle_id}",
@@ -201,6 +213,24 @@ class TestStep2ApiAuthBundlesAndDecisionEngine(unittest.TestCase):
             ).status_code,
             403,
         )
+        self.assertEqual(
+            requests.post(
+                f"{self.base_url}/bundles/{bundle_id}/archive",
+                headers=viewer_headers,
+                timeout=5,
+            ).status_code,
+            403,
+        )
+
+        # Admin can create a new viewer account
+        created_user = requests.post(
+            f"{self.base_url}/auth/users",
+            json={"username": "created_viewer", "password": "Password123", "role": "viewer"},
+            headers=admin_headers,
+            timeout=5,
+        )
+        self.assertEqual(created_user.status_code, 201)
+        self.assertEqual(created_user.json()["role"], "viewer")
 
         # Admin edits, approves, views audit events, exports CSV, and archives
         edited = requests.patch(
