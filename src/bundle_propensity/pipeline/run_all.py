@@ -6,6 +6,7 @@ import argparse
 from collections.abc import Callable
 
 from bundle_propensity.pipeline.association_rules import run_association_rules
+from bundle_propensity.pipeline.backtest_decision_engine import generate_and_save_backtest
 from bundle_propensity.pipeline.build_datasets import run_customer_dataset
 from bundle_propensity.pipeline.data.catalogue import build_product_catalogue
 from bundle_propensity.pipeline.data.cleanse import cleanse_transactions
@@ -23,6 +24,7 @@ PIPELINE_STEPS: dict[str, Callable[[], object]] = {
     "train_propensity": train_propensity_models,
     "catalogue": build_product_catalogue,
     "train_recommender": train_product_recommender,
+    "backtest_decision_engine": generate_and_save_backtest,
 }
 
 

@@ -46,6 +46,7 @@ class Settings:
     test_predictions_path: Path
     recommender_metrics_path: Path
     recommender_test_predictions_path: Path
+    decision_engine_backtest_path: Path
 
     api_host: str
     api_port: int
@@ -92,6 +93,7 @@ def get_settings() -> Settings:
         test_predictions_path=reports_dir / "test_predictions.csv",
         recommender_metrics_path=reports_dir / "product_recommender_metrics.json",
         recommender_test_predictions_path=reports_dir / "product_recommender_test_predictions.csv",
+        decision_engine_backtest_path=reports_dir / "decision_engine_backtest.json",
         api_host=os.getenv("API_HOST", "0.0.0.0"),
         api_port=int(os.getenv("API_PORT", "8000")),
         bundle_api_url=os.getenv("BUNDLE_API_URL", "http://127.0.0.1:8000"),

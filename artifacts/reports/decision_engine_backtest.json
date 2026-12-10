@@ -1,0 +1,66 @@
+{
+    "backtest_window": {
+        "history_start": "2009-12-01",
+        "history_end": "2011-11-08",
+        "backtest_start": "2011-11-09",
+        "backtest_end": "2011-12-09",
+        "holdout_days": 30,
+        "history_rows": 714293,
+        "future_rows": 65132,
+        "evaluated_active_customers": 3259,
+        "customers_with_future_purchase": 1279,
+        "pre_cutoff_rules_count": 86,
+        "best_seller_bundle_codes": [
+            "84077",
+            "21212",
+            "85099B"
+        ],
+        "best_seller_bundle_names": [
+            "WORLD WAR 2 GLIDERS ASSTD DESIGNS",
+            "PACK OF 72 RETROSPOT CAKE CASES",
+            "JUMBO BAG RED RETROSPOT"
+        ]
+    },
+    "leakage_guarantee": "Propensity model, 30-day recommender, association rules, product catalogue, and best-sellers were built strictly from transactions before backtest_start using fixed pre-declared thresholds.",
+    "strategies": [
+        {
+            "strategy": "Decision Engine",
+            "customers_evaluated": 3259,
+            "offers_made": 682,
+            "no_offer_count": 2577,
+            "coverage": 0.2093,
+            "hits_any_item": 198,
+            "hits_multi_item": 112,
+            "hit_rate": 0.0608,
+            "precision": 0.2903,
+            "multi_item_precision": 0.1642,
+            "avg_bundle_price": 4.57
+        },
+        {
+            "strategy": "Best-sellers only",
+            "customers_evaluated": 3259,
+            "offers_made": 3259,
+            "no_offer_count": 0,
+            "coverage": 1.0,
+            "hits_any_item": 228,
+            "hits_multi_item": 28,
+            "hit_rate": 0.07,
+            "precision": 0.07,
+            "multi_item_precision": 0.0086,
+            "avg_bundle_price": 2.92
+        },
+        {
+            "strategy": "Association rules only",
+            "customers_evaluated": 3259,
+            "offers_made": 2492,
+            "no_offer_count": 767,
+            "coverage": 0.7647,
+            "hits_any_item": 268,
+            "hits_multi_item": 120,
+            "hit_rate": 0.0822,
+            "precision": 0.1075,
+            "multi_item_precision": 0.0482,
+            "avg_bundle_price": 4.46
+        }
+    ]
+}
