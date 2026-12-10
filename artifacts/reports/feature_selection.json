@@ -1,0 +1,10 @@
+{
+    "method": "mutual_information",
+    "selected_features": [
+        "total_orders",
+        "total_spend",
+        "total_quantity",
+        "unique_products",
+        "days_since_last_order"
+    ]
+}

@@ -1,0 +1,100 @@
+"""Centralized project paths and runtime settings."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Application paths and environment configuration."""
+
+    project_root: Path
+    data_dir: Path
+    raw_retail_path: Path
+    cleaned_transactions_path: Path
+    customer_features_path: Path
+    transformed_customer_features_path: Path
+    minmax_customer_features_path: Path
+    product_catalogue_path: Path
+
+    artifacts_dir: Path
+    models_dir: Path
+    reports_dir: Path
+
+    propensity_model_path: Path
+    recommender_model_path: Path
+    feature_scalers_path: Path
+
+    eda_report_path: Path
+    feature_selection_path: Path
+    pca_report_path: Path
+    pca_components_path: Path
+    association_rules_path: Path
+    model_comparison_path: Path
+    model_metrics_path: Path
+    confusion_matrix_path: Path
+    feature_importance_path: Path
+    roc_curve_path: Path
+    test_predictions_path: Path
+    recommender_metrics_path: Path
+    recommender_test_predictions_path: Path
+
+    api_host: str
+    api_port: int
+    bundle_api_url: str
+    mongodb_uri: str
+    mongodb_database: str
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Load environment configuration once and return immutable Settings."""
+    load_dotenv(PROJECT_ROOT / ".env")
+
+    data_dir = PROJECT_ROOT / "data"
+    artifacts_dir = PROJECT_ROOT / "artifacts"
+    models_dir = artifacts_dir / "models"
+    reports_dir = artifacts_dir / "reports"
+
+    return Settings(
+        project_root=PROJECT_ROOT,
+        data_dir=data_dir,
+        raw_retail_path=data_dir / "raw" / "online_retail_II.xlsx",
+        cleaned_transactions_path=data_dir / "interim" / "cleaned_online_retail.csv",
+        customer_features_path=data_dir / "processed" / "customer_data.csv",
+        transformed_customer_features_path=data_dir / "processed" / "transformed_customer_data.csv",
+        minmax_customer_features_path=data_dir / "processed" / "minmax_scaled_customer_data.csv",
+        product_catalogue_path=data_dir / "processed" / "product_catalogue.csv",
+        artifacts_dir=artifacts_dir,
+        models_dir=models_dir,
+        reports_dir=reports_dir,
+        propensity_model_path=models_dir / "propensity_model.pkl",
+        recommender_model_path=models_dir / "product_recommender_model.pkl",
+        feature_scalers_path=models_dir / "feature_scalers.pkl",
+        eda_report_path=reports_dir / "eda_report.json",
+        feature_selection_path=reports_dir / "feature_selection.json",
+        pca_report_path=reports_dir / "pca_report.json",
+        pca_components_path=reports_dir / "pca_components.csv",
+        association_rules_path=reports_dir / "association_rules.csv",
+        model_comparison_path=reports_dir / "model_comparison.json",
+        model_metrics_path=reports_dir / "model_metrics.json",
+        confusion_matrix_path=reports_dir / "confusion_matrix.json",
+        feature_importance_path=reports_dir / "feature_importance.csv",
+        roc_curve_path=reports_dir / "roc_curve.csv",
+        test_predictions_path=reports_dir / "test_predictions.csv",
+        recommender_metrics_path=reports_dir / "product_recommender_metrics.json",
+        recommender_test_predictions_path=reports_dir / "product_recommender_test_predictions.csv",
+        api_host=os.getenv("API_HOST", "0.0.0.0"),
+        api_port=int(os.getenv("API_PORT", "8000")),
+        bundle_api_url=os.getenv("BUNDLE_API_URL", "http://127.0.0.1:8000"),
+        mongodb_uri=os.getenv("MONGODB_URI", "mongodb://127.0.0.1:27017"),
+        mongodb_database=os.getenv("MONGODB_DATABASE", "bundle_propensity"),
+    )

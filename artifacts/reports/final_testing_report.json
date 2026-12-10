@@ -1,0 +1,128 @@
+{
+    "status": "completed",
+    "dashboard_pages": 12,
+    "dashboard_url": "http://10.205.31.109:8523/",
+    "api_url": "http://10.205.31.109:8003/",
+    "customer_dataset": {
+        "shape": [
+            5294,
+            11
+        ],
+        "missing_values": 0,
+        "target_distribution": {
+            "0": 3053,
+            "1": 2241
+        }
+    },
+    "temporal_split": {
+        "cutoff": "2011-08-08",
+        "training_rows": 4219,
+        "testing_rows": 1075
+    },
+    "deployed_model": "RandomForestClassifier",
+    "metrics_stored": {
+        "best_model": "Random Forest",
+        "training_rows": 4219,
+        "testing_rows": 1075,
+        "temporal_cutoff": "2011-08-08",
+        "features": [
+            "total_orders",
+            "total_spend",
+            "total_quantity",
+            "unique_products",
+            "avg_order_value",
+            "avg_items_per_order",
+            "days_since_last_order",
+            "purchase_frequency"
+        ],
+        "accuracy": 0.7534883720930232,
+        "precision": 0.7799145299145299,
+        "recall": 0.9252217997465145,
+        "f1": 0.8463768115942029,
+        "roc_auc": 0.7137874799471757
+    },
+    "metrics_recomputed": {
+        "accuracy": 0.7534883720930232,
+        "precision": 0.7799145299145299,
+        "recall": 0.9252217997465145,
+        "f1": 0.8463768115942029,
+        "roc_auc": 0.7137874799471757
+    },
+    "metrics_match": true,
+    "confusion_matrix": [
+        [
+            80,
+            206
+        ],
+        [
+            59,
+            730
+        ]
+    ],
+    "model_comparison": {
+        "Logistic Regression": {
+            "accuracy": 0.7339534883720931,
+            "precision": 0.7339534883720931,
+            "recall": 1.0,
+            "f1": 0.8465665236051502,
+            "roc_auc": 0.7298075815186081
+        },
+        "Decision Tree": {
+            "accuracy": 0.7516279069767442,
+            "precision": 0.7647058823529411,
+            "recall": 0.9556400506970849,
+            "f1": 0.8495774647887324,
+            "roc_auc": 0.7169959318248291
+        },
+        "Random Forest": {
+            "accuracy": 0.7534883720930232,
+            "precision": 0.7799145299145299,
+            "recall": 0.9252217997465145,
+            "f1": 0.8463768115942029,
+            "roc_auc": 0.7137874799471757
+        },
+        "XGBoost": {
+            "accuracy": 0.7432558139534884,
+            "precision": 0.7986030267753201,
+            "recall": 0.8694550063371356,
+            "f1": 0.8325242718446602,
+            "roc_auc": 0.7295195298997581
+        }
+    },
+    "association_rules_rows": 186,
+    "pca_rows": 5294,
+    "pca_explained_variance": {
+        "n_components": 2,
+        "explained_variance_ratio": [
+            0.3929463601606308,
+            0.21019758135160502
+        ],
+        "cumulative_explained_variance": 0.6031439415122358
+    },
+    "feature_selection": {
+        "method": "mutual_information",
+        "selected_features": [
+            "total_orders",
+            "total_spend",
+            "total_quantity",
+            "unique_products",
+            "days_since_last_order"
+        ]
+    },
+    "endpoint_status": {
+        "/": 200,
+        "/health": 200,
+        "/metrics": 200,
+        "/rules?limit=5": 200,
+        "/history?limit=10": 200,
+        "/history.csv": 200,
+        "/test-predictions.csv": 200,
+        "/openapi.json": 200
+    },
+    "valid_prediction_status": 200,
+    "invalid_prediction_status": 422,
+    "mongodb_history_count": 4,
+    "mongodb_connected": true,
+    "lan_dashboard_status": 200,
+    "lan_api_status": 200
+}

@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.streamlit/secrets.toml
+data/raw/*.xlsx
+data/interim/*.csv
+data/processed/*.csv
+artifacts/models/*.pkl
+artifacts/reports/*.csv

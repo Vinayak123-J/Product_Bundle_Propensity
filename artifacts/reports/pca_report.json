@@ -1,0 +1,8 @@
+{
+    "n_components": 2,
+    "explained_variance_ratio": [
+        0.3929463601606308,
+        0.21019758135160502
+    ],
+    "cumulative_explained_variance": 0.6031439415122358
+}

@@ -1,0 +1,21 @@
+{
+    "best_model": "Random Forest",
+    "training_rows": 4219,
+    "testing_rows": 1075,
+    "temporal_cutoff": "2011-08-08",
+    "features": [
+        "total_orders",
+        "total_spend",
+        "total_quantity",
+        "unique_products",
+        "avg_order_value",
+        "avg_items_per_order",
+        "days_since_last_order",
+        "purchase_frequency"
+    ],
+    "accuracy": 0.7534883720930232,
+    "precision": 0.7799145299145299,
+    "recall": 0.9252217997465145,
+    "f1": 0.8463768115942029,
+    "roc_auc": 0.7137874799471757
+}

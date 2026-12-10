@@ -1,0 +1,55 @@
+{
+    "model": "HistGradientBoostingClassifier",
+    "forecast_horizon_days": 30,
+    "min_customer_history_days": 90,
+    "temporal_test_start": "2011-06-24",
+    "training_snapshots": 16,
+    "testing_snapshots": 5,
+    "training_samples": 3101406,
+    "testing_samples": 974236,
+    "weighted_training_positive_rate": 0.0020075927586024624,
+    "weighted_test_positive_rate": 0.0020973454285080585,
+    "accuracy": 0.9975602780466275,
+    "precision": 0.26180451377539576,
+    "recall": 0.08971139762100214,
+    "f1": 0.13363178207766524,
+    "roc_auc": 0.8893419722918886,
+    "confusion_matrix_weighted": [
+        [
+            59087775.429652534,
+            31430.569955738414
+        ],
+        [
+            113107.0,
+            11147.0
+        ]
+    ],
+    "test_actual_future_purchases": 124254,
+    "test_predictions_at_threshold": 11599,
+    "feature_columns": [
+        "customer_orders",
+        "customer_spend",
+        "customer_quantity",
+        "customer_unique_products",
+        "customer_avg_order_value",
+        "customer_purchase_frequency",
+        "customer_recency_days",
+        "customer_orders_90d",
+        "customer_spend_90d",
+        "product_quantity_sold",
+        "product_invoice_count",
+        "product_customer_count",
+        "product_unit_price",
+        "product_recency_days",
+        "product_quantity_90d",
+        "customer_product_quantity",
+        "customer_product_invoice_count",
+        "customer_product_recency_days",
+        "customer_product_unit_price",
+        "customer_has_purchased_before"
+    ],
+    "negative_sampling": {
+        "max_negatives_per_customer_snapshot": 30,
+        "negative_sample_weights": "weighted by eligible non-purchase candidate count"
+    }
+}
