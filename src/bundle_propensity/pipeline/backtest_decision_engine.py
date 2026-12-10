@@ -203,6 +203,7 @@ def run_leakage_free_backtest(
     transactions: pd.DataFrame,
     *,
     holdout_days: int = 30,
+    backtest_start: pd.Timestamp | None = None,
     policy: DecisionPolicy = DEFAULT_POLICY,
     min_support: float = 0.02,
 ) -> dict[str, Any]:
@@ -214,7 +215,10 @@ def run_leakage_free_backtest(
     tx["InvoiceNo"] = tx["InvoiceNo"].astype(str).str.strip()
 
     max_date = tx["InvoiceDate"].max()
-    backtest_start = max_date.normalize() - pd.Timedelta(days=holdout_days)
+    if backtest_start is None:
+        backtest_start = max_date.normalize() - pd.Timedelta(days=holdout_days)
+    else:
+        backtest_start = pd.Timestamp(backtest_start)
 
     history = tx.loc[tx["InvoiceDate"] < backtest_start].copy()
     future = tx.loc[tx["InvoiceDate"] >= backtest_start].copy()

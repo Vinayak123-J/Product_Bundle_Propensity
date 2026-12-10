@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -10,6 +11,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+_FALLBACK_AUTH_SECRET = secrets.token_hex(32)
 
 
 @dataclass(frozen=True)
@@ -54,6 +56,14 @@ class Settings:
     mongodb_uri: str
     mongodb_database: str
 
+    auth_secret: str
+    auth_token_ttl_seconds: int
+    api_key: str
+    bootstrap_admin_user: str
+    bootstrap_admin_password: str
+    bootstrap_viewer_user: str
+    bootstrap_viewer_password: str
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
@@ -94,9 +104,16 @@ def get_settings() -> Settings:
         recommender_metrics_path=reports_dir / "product_recommender_metrics.json",
         recommender_test_predictions_path=reports_dir / "product_recommender_test_predictions.csv",
         decision_engine_backtest_path=reports_dir / "decision_engine_backtest.json",
-        api_host=os.getenv("API_HOST", "0.0.0.0"),
+        api_host=os.getenv("API_HOST", "127.0.0.1"),
         api_port=int(os.getenv("API_PORT", "8000")),
         bundle_api_url=os.getenv("BUNDLE_API_URL", "http://127.0.0.1:8000"),
         mongodb_uri=os.getenv("MONGODB_URI", "mongodb://127.0.0.1:27017"),
         mongodb_database=os.getenv("MONGODB_DATABASE", "bundle_propensity"),
+        auth_secret=os.getenv("AUTH_SECRET") or _FALLBACK_AUTH_SECRET,
+        auth_token_ttl_seconds=int(os.getenv("AUTH_TOKEN_TTL_SECONDS", "28800")),
+        api_key=os.getenv("API_KEY", ""),
+        bootstrap_admin_user=os.getenv("BOOTSTRAP_ADMIN_USER", ""),
+        bootstrap_admin_password=os.getenv("BOOTSTRAP_ADMIN_PASSWORD", ""),
+        bootstrap_viewer_user=os.getenv("BOOTSTRAP_VIEWER_USER", ""),
+        bootstrap_viewer_password=os.getenv("BOOTSTRAP_VIEWER_PASSWORD", ""),
     )

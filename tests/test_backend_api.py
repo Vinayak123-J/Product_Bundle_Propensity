@@ -38,6 +38,18 @@ class TestBackendServices(unittest.TestCase):
             "/analytics/feature-importance",
             "/analytics/model-comparison",
             "/analytics/evaluation",
+            "/auth/login",
+            "/auth/me",
+            "/auth/users",
+            "/bundles",
+            "/bundles/generate",
+            "/bundles/export.csv",
+            "/bundles/{bundle_id}",
+            "/bundles/{bundle_id}/approve",
+            "/bundles/{bundle_id}/archive",
+            "/decision-engine/customers/{customer_id}",
+            "/decision-engine/backtest",
+            "/decision-engine/simulate",
         }
         self.assertTrue(expected.issubset(paths))
 
