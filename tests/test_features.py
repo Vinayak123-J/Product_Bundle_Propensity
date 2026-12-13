@@ -19,7 +19,14 @@ class TestConfigAndPaths(unittest.TestCase):
     def test_config_points_to_root_data_and_artifacts(self):
         settings = get_settings()
         self.assertEqual(settings.data_dir, PROJECT_ROOT / "data")
-        self.assertEqual(settings.artifacts_dir, PROJECT_ROOT / "artifacts")
+        self.assertEqual(settings.models_dir, PROJECT_ROOT / "models")
+        self.assertEqual(settings.reports_dir, PROJECT_ROOT / "reports")
+        self.assertEqual(settings.cleaned_transactions_path.parent, PROJECT_ROOT / "data/processed")
+
+    def test_optional_platform_outputs(self):
+        settings = get_settings()
+        if not settings.propensity_model_path.exists():
+            self.skipTest("Generate optional platform artifacts with scripts/run_pipeline.py")
         self.assertTrue(settings.raw_retail_path.exists())
         self.assertTrue(settings.cleaned_transactions_path.exists())
         self.assertTrue(settings.customer_features_path.exists())
@@ -37,6 +44,8 @@ class TestConfigAndPaths(unittest.TestCase):
             settings.recommender_model_path,
             settings.feature_scalers_path,
         ):
+            if not path.exists():
+                self.skipTest("Optional platform model unavailable")
             with path.open("rb") as f:
                 obj = pickle.load(f)
             self.assertIsNotNone(obj)

@@ -1,0 +1,52 @@
+{
+  "raw": 1067371,
+  "clean": 1003214,
+  "identified": 776577,
+  "invoices": 39516,
+  "train_dates": [
+    "2010-10-01",
+    "2010-11-30",
+    "2011-01-29",
+    "2011-03-30",
+    "2011-05-29",
+    "2011-07-28"
+  ],
+  "train_rows": 536620,
+  "train_events": 6202,
+  "test_start": "2011-10-10",
+  "test_rows": 109660,
+  "events": 1124,
+  "as_of": "2011-12-10",
+  "features": [
+    "days",
+    "orders",
+    "spend",
+    "count_a",
+    "count_b",
+    "together",
+    "support",
+    "confidence",
+    "lift"
+  ],
+  "model": "Boosted",
+  "metrics": {
+    "Popularity": {
+      "roc_auc": 0.5860465561781557,
+      "average_precision": 0.012765373860966558,
+      "precision_500": 0.006,
+      "lift_500": 0.585373665480427
+    },
+    "Logistic": {
+      "roc_auc": 0.8831945521724658,
+      "average_precision": 0.22335890316743018,
+      "precision_500": 0.414,
+      "lift_500": 40.39078291814946
+    },
+    "Boosted": {
+      "roc_auc": 0.913720625880204,
+      "average_precision": 0.238343406287135,
+      "precision_500": 0.412,
+      "lift_500": 40.19565836298932
+    }
+  }
+}

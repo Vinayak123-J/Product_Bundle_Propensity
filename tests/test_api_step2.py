@@ -2,6 +2,7 @@ import socket
 import threading
 import time
 import unittest
+from uuid import uuid4
 
 import requests
 import uvicorn
@@ -24,7 +25,7 @@ def _free_port() -> int:
 
 
 class TestStep2ApiAuthBundlesAndDecisionEngine(unittest.TestCase):
-    TEST_DB = "bundle_propensity_api_step2_test"
+    TEST_DB = "bundle_propensity_api_step2_test" + "_" + uuid4().hex[:8]
 
     @classmethod
     def setUpClass(cls):

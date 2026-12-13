@@ -9,8 +9,11 @@ __pycache__/
 dist/
 build/
 .streamlit/secrets.toml
-data/raw/*.xlsx
-data/interim/*.csv
-data/processed/*.csv
-artifacts/models/*.pkl
-artifacts/reports/*.csv
+data/raw/
+data/processed/
+models/*.pkl
+reports/*.csv
+!reports/monthly.csv
+.env.*
+!.env.example
+.ipynb_checkpoints/

@@ -305,7 +305,7 @@ class BundleRepository:
 
     def get_bundle(self, bundle_id: str) -> dict[str, Any] | None:
         bundles, _ = self._require_collections()
-        doc = bundles.find_one({"bundle_id": str(bundle_id).strip()})
+        doc = bundles.find_one({"bundle_id": str(bundle_id).strip(), "source": {"$ne": "retail"}})
         return _serialize_doc(doc) if doc else None
 
     def list_bundles(
@@ -317,7 +317,7 @@ class BundleRepository:
         skip: int = 0,
     ) -> list[dict[str, Any]]:
         bundles, _ = self._require_collections()
-        query: dict[str, Any] = {}
+        query: dict[str, Any] = {"source": {"$ne": "retail"}}
         if status:
             clean_status = str(status).strip().lower()
             if clean_status not in VALID_BUNDLE_STATUSES:
@@ -347,7 +347,7 @@ class BundleRepository:
         bundle_price: float | None = None,
     ) -> dict[str, Any]:
         bundles, _ = self._require_collections()
-        existing = bundles.find_one({"bundle_id": str(bundle_id).strip()})
+        existing = bundles.find_one({"bundle_id": str(bundle_id).strip(), "source": {"$ne": "retail"}})
         if existing is None:
             raise BundleNotFoundError(f"Bundle '{bundle_id}' was not found.")
 
@@ -436,7 +436,7 @@ class BundleRepository:
         if clean_status not in VALID_BUNDLE_STATUSES:
             raise ValidationError(f"Status must be one of: {sorted(VALID_BUNDLE_STATUSES)}")
 
-        existing = bundles.find_one({"bundle_id": str(bundle_id).strip()})
+        existing = bundles.find_one({"bundle_id": str(bundle_id).strip(), "source": {"$ne": "retail"}})
         if existing is None:
             raise BundleNotFoundError(f"Bundle '{bundle_id}' was not found.")
 
@@ -479,7 +479,7 @@ class BundleRepository:
 
     def get_events(self, bundle_id: str | None = None, limit: int = 100) -> list[dict[str, Any]]:
         _, events = self._require_collections()
-        query = {"bundle_id": str(bundle_id).strip()} if bundle_id else {}
+        query = {"bundle_id": str(bundle_id).strip(), "source": {"$ne": "retail"}} if bundle_id else {}
         cursor = events.find(query).sort("timestamp", DESCENDING).limit(limit)
         return [_serialize_doc(doc) for doc in cursor]
 

@@ -2,6 +2,7 @@ import socket
 import threading
 import time
 import unittest
+from uuid import uuid4
 from pathlib import Path
 from unittest.mock import patch
 
@@ -71,7 +72,7 @@ class TestLLMProviderFactory(unittest.TestCase):
 
 
 class TestAssistantApiAndGuardrails(unittest.TestCase):
-    TEST_DB = "bundle_propensity_assistant_test"
+    TEST_DB = "bundle_propensity_assistant_test" + "_" + uuid4().hex[:8]
 
     @classmethod
     def setUpClass(cls):

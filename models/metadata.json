@@ -1,0 +1,32 @@
+{
+  "raw": 1067371,
+  "clean": 1003214,
+  "identified": 776577,
+  "invoices": 39516,
+  "train_dates": [
+    "2010-10-01",
+    "2010-11-30",
+    "2011-01-29",
+    "2011-03-30",
+    "2011-05-29",
+    "2011-07-28"
+  ],
+  "train_rows": 536620,
+  "train_events": 6202,
+  "test_start": "2011-10-10",
+  "test_rows": 109660,
+  "events": 1124,
+  "as_of": "2011-12-10",
+  "features": [
+    "days",
+    "orders",
+    "spend",
+    "count_a",
+    "count_b",
+    "together",
+    "support",
+    "confidence",
+    "lift"
+  ],
+  "model": "Boosted"
+}

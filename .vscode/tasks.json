@@ -1,39 +1,51 @@
 {
-	"version": "2.0.0",
-	"tasks": [
-		{
-			"label": "Run Product Bundle API",
-			"type": "shell",
-			"command": ".venv\\Scripts\\python.exe",
-			"args": [
-				"-m",
-				"uvicorn",
-				"bundle_propensity.api.main:app",
-				"--host",
-				"127.0.0.1",
-				"--port",
-				"8000"
-			],
-			"isBackground": true
-		},
-		{
-			"label": "Run Product Bundle Dashboard",
-			"type": "shell",
-			"command": ".venv\\Scripts\\python.exe",
-			"args": [
-				"-m",
-				"streamlit",
-				"run",
-				"src/bundle_propensity/dashboard/streamlit_app.py",
-				"--server.address=127.0.0.1",
-				"--server.port=8501"
-			],
-			"options": {
-				"env": {
-					"BUNDLE_API_URL": "http://127.0.0.1:8000"
-				}
-			},
-			"isBackground": true
-		}
-	]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Campaign dashboard",
+      "type": "process",
+      "command": ".venv/Scripts/python.exe",
+      "args": [
+        "-m",
+        "streamlit",
+        "run",
+        "app/main.py",
+        "--server.address=127.0.0.1"
+      ]
+    },
+    {
+      "label": "Run Product Bundle API",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe",
+      "args": [
+        "-m",
+        "uvicorn",
+        "bundle_propensity.api.main:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000"
+      ],
+      "isBackground": true
+    },
+    {
+      "label": "Run Product Bundle Dashboard",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe",
+      "args": [
+        "-m",
+        "streamlit",
+        "run",
+        "src/bundle_propensity/dashboard/streamlit_app.py",
+        "--server.address=127.0.0.1",
+        "--server.port=8501"
+      ],
+      "options": {
+        "env": {
+          "BUNDLE_API_URL": "http://127.0.0.1:8000"
+        }
+      },
+      "isBackground": true
+    }
+  ]
 }

@@ -76,7 +76,7 @@ def get_settings() -> Settings:
     load_dotenv(PROJECT_ROOT / ".env")
 
     data_dir = PROJECT_ROOT / "data"
-    artifacts_dir = PROJECT_ROOT / "artifacts"
+    artifacts_dir = PROJECT_ROOT
     models_dir = artifacts_dir / "models"
     reports_dir = artifacts_dir / "reports"
 
@@ -84,7 +84,7 @@ def get_settings() -> Settings:
         project_root=PROJECT_ROOT,
         data_dir=data_dir,
         raw_retail_path=data_dir / "raw" / "online_retail_II.xlsx",
-        cleaned_transactions_path=data_dir / "interim" / "cleaned_online_retail.csv",
+        cleaned_transactions_path=data_dir / "processed" / "cleaned_online_retail.csv",
         customer_features_path=data_dir / "processed" / "customer_data.csv",
         transformed_customer_features_path=data_dir / "processed" / "transformed_customer_data.csv",
         minmax_customer_features_path=data_dir / "processed" / "minmax_scaled_customer_data.csv",
@@ -112,8 +112,8 @@ def get_settings() -> Settings:
         api_host=os.getenv("API_HOST", "127.0.0.1"),
         api_port=int(os.getenv("API_PORT", "8000")),
         bundle_api_url=os.getenv("BUNDLE_API_URL", "http://127.0.0.1:8000"),
-        mongodb_uri=os.getenv("MONGODB_URI", "mongodb://127.0.0.1:27017"),
-        mongodb_database=os.getenv("MONGODB_DATABASE", "bundle_propensity"),
+        mongodb_uri=os.getenv("MONGO_URI") or os.getenv("MONGODB_URI", "mongodb://localhost:27017"),
+        mongodb_database=os.getenv("MONGO_DB") or os.getenv("MONGODB_DATABASE", "bundle_propensity"),
         auth_secret=os.getenv("AUTH_SECRET") or _FALLBACK_AUTH_SECRET,
         auth_token_ttl_seconds=int(os.getenv("AUTH_TOKEN_TTL_SECONDS", "28800")),
         api_key=os.getenv("API_KEY", ""),

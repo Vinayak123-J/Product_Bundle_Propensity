@@ -1,4 +1,5 @@
 import unittest
+from uuid import uuid4
 
 from bundle_propensity.config import get_settings
 from bundle_propensity.db import (
@@ -29,7 +30,7 @@ class TestPasswordSecurity(unittest.TestCase):
 
 
 class TestMongoDatabaseLayer(unittest.TestCase):
-    TEST_DB = "bundle_propensity_test_step1"
+    TEST_DB = "bundle_propensity_test_step1" + "_" + uuid4().hex[:8]
 
     @classmethod
     def setUpClass(cls):

@@ -1,86 +1,96 @@
-# AI Product Bundle Propensity Modeler
+# Product Bundle Propensity
 
-End-to-end ML pipeline, Bundle Decision Engine (with zero-leakage backtest), FastAPI Bundle Store & authentication API, grounded AI Assistant, MongoDB persistence, and multipage Streamlit dashboard based on the Online Retail II dataset.
+Which returning customers are likely to buy **both products on one invoice in the next 60 days**? The dashboard turns two years of Online Retail II transactions into ranked campaign lists. A retail planner can compare pairs, inspect prior purchases, estimate gross revenue, download an audience and record a decision.
 
-## Project Structure
+![Campaign overview with sales and the leading product pair](reports/figures/overview.png)
 
-```text
-product-bundle-propensity/
-├── .streamlit/                         # Streamlit theme and UI configuration
-├── .vscode/                            # VS Code launch tasks
-├── artifacts/
-│   ├── models/                         # Trained .pkl models and feature scalers
-│   └── reports/                        # EDA, PCA, association rules, metrics, Decision Engine backtest
-├── data/
-│   ├── raw/                            # Source Online Retail II workbook
-│   ├── interim/                        # Cleansed transaction CSV
-│   └── processed/                      # Engineered customer datasets and product catalogue
-├── docs/                               # Architecture notes and archived reports
-├── scripts/
-│   ├── create_user.py                  # CLI tool to create admin/viewer accounts in MongoDB
-│   └── run_pipeline.py                 # Convenience CLI runner for the ML pipeline
-├── src/
-│   └── bundle_propensity/
-│       ├── config.py                   # Centralized paths and .env settings
-│       ├── api/                        # FastAPI app, auth/RBAC, Bundle Store, Decision Engine, Assistant routes
-│       ├── assistant/                  # Swappable LLM providers, read-only tools, grounded AssistantService
-│       ├── dashboard/                  # Multipage Streamlit app (Login, Bundles, Decision Engine, Assistant, Analytics)
-│       ├── db/                         # MongoDB connection, indexes, validation, password hashing, repositories
-│       └── pipeline/                   # Data loading, cleansing, features, training, Decision Engine & backtest
-├── tests/                              # Unit, DB, API, RBAC, anti-leakage, Assistant, and AppTest suite
-├── .env.example                        # Environment variable template
-├── .gitignore                          # Git ignore rules aligned with data/ and artifacts/
-├── pyproject.toml                      # Package metadata with pinned runtime dependencies
-└── requirements.txt                    # Pinned Python dependencies
+## Results
+
+The holdout covers 10 October through 8 December 2011. Among 109,660 eligible customer–pair combinations, 1,124 were positive. These are out-of-time rankings. They do not measure incremental sales from an offer.
+
+|Model|ROC AUC|PR AUC (AP)|Precision @500|Lift @500|
+|---|---:|---:|---:|---:|
+|Training conversion per pair|0.58605|0.01277|0.006|0.5854×|
+|Logistic regression|0.88319|0.22336|0.414|40.3908×|
+|Boosted trees|0.91372|0.23834|0.412|40.1957×|
+
+Boosting achieved the highest average precision. Logistic captured 207 purchases in the top 500, one more than boosting. The dashboard uses the boosted model. [Evaluation details](reports/project_report.md) · [Machine-readable results](reports/metrics.json)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Workbook --> Clean --> Baskets[FP-Growth pairs]
+  Clean --> RFM[Customer history]
+  Baskets --> Snapshots
+  RFM --> Snapshots
+  Snapshots --> Training --> Scores
+  Scores --> MongoDB
+  Clean --> MongoDB
+  MongoDB --> Streamlit
+  Streamlit --> Feedback[(MongoDB feedback)]
+  CSV --> Streamlit
+  Training --> Model --> Streamlit
 ```
 
-## Setup & Configuration
+## Run locally
 
-1. Copy `.env.example` to `.env` and fill in your local values (never commit `.env`):
-   - **API binding**: `API_HOST=127.0.0.1`, `API_PORT=8000`, `BUNDLE_API_URL=http://127.0.0.1:8000`
-   - **MongoDB**: `MONGODB_URI=mongodb://127.0.0.1:27017`, `MONGODB_DATABASE=bundle_propensity`
-   - **Auth & API Key**: set `AUTH_SECRET` (strong random string) and optional `API_KEY` for `X-API-Key` access.
-   - **Users**: set `BOOTSTRAP_ADMIN_USER` / `BOOTSTRAP_ADMIN_PASSWORD` (and optional viewer credentials) in `.env`, or create accounts via:
-     ```powershell
-     .venv\Scripts\python.exe scripts/create_user.py --username admin --role admin
-     ```
-   - **AI Assistant (optional)**: set `LLM_PROVIDER` (`openai`, `openai_compatible`, `gemini`, `ollama`, or `none`), `LLM_API_KEY`, `LLM_MODEL`, and optional `LLM_BASE_URL`. When `LLM_PROVIDER=none` or no key is set, the assistant uses deterministic grounded formatting and the rest of the app continues working normally.
-
-## Run the ML Pipeline
-
-Run the full workflow (including the zero-leakage Decision Engine backtest) in dependency order:
+Use Python 3.14 as tested, MongoDB Community Server and optionally Compass. Run PowerShell from the repository root. On a new clone, create the raw folder and place the original [Online Retail II workbook](https://archive.ics.uci.edu/dataset/502/online+retail+ii) at `data/raw/online_retail_II.xlsx`. Do not export the sheets separately.
 
 ```powershell
-.venv\Scripts\python.exe -m bundle_propensity.pipeline.run_all
-# or via the wrapper script:
-.venv\Scripts\python.exe scripts/run_pipeline.py
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+New-Item -ItemType Directory -Force data/raw
 ```
 
-Run specific steps:
+With the workbook in place, this single command reproduces pair discovery, training, evaluation, figures and scoring.
 
 ```powershell
-.venv\Scripts\python.exe -m bundle_propensity.pipeline.run_all --steps eda cleanse customer_features transform_features association_rules train_propensity catalogue train_recommender backtest_decision_engine
+.\.venv\Scripts\python.exe scripts/train.py
 ```
 
-## Start the API and Dashboard
-
-In terminal 1, start the FastAPI service (binds to `127.0.0.1:8000` by default):
+Start the MongoDB service from Windows Services. The default settings are `MONGO_URI=mongodb://localhost:27017` and `MONGO_DB=bundle_propensity`. Set these in .env to override. The campaign app needs no API key or FastAPI process.
 
 ```powershell
-.venv\Scripts\python.exe -m uvicorn bundle_propensity.api.main:app --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe scripts/load_to_mongo.py
+.\.venv\Scripts\python.exe -m streamlit run app/main.py --server.address=127.0.0.1
 ```
 
-In terminal 2, start the multipage Streamlit dashboard:
+Open [the dashboard](http://localhost:8501). In Compass select **Add new connection**, paste the same URI, connect and refresh **bundle_propensity**. Inspect transactions (1,003,214), customers (5,852), bundles (20), predictions (117,040) and feedback (initially empty). The runs collection stores the dashboard summary. Filter bundles with `{"source":"retail"}` if using the optional store too. A second identical import preserves decisions and counts.
+
+![Bundle simulator with discount, response change and audience controls](reports/figures/explore.png)
+
+## Demonstration
+
+1. Compare monthly sales and customer profiles in Data Insights. December 2011 is partial.
+2. Select a pair in Bundle Explorer. Review support, confidence and lift, adjust the audience and download the ranking. Accept or reject records a campaign decision.
+3. Inspect a customer’s past purchases. For new customers upload a CSV with complete history and the following headings.
+
+```csv
+Invoice,StockCode,Quantity,InvoiceDate,Price,Customer ID
+1,21212,2,2012-01-01,0.55,12345
+```
+
+4. Compare holdout metrics, then ask the local assistant “Which bundle has highest lift?” or “What was the peak sales month?” It recognizes a limited set of intents.
+
+## Tests
 
 ```powershell
-$env:BUNDLE_API_URL = "http://127.0.0.1:8000"
-.venv\Scripts\python.exe -m streamlit run src/bundle_propensity/dashboard/streamlit_app.py --server.address 127.0.0.1 --server.port 8501
+$env:PYTHONPATH="src"
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_campaign.py -v
 ```
 
-Open `http://localhost:8501` to sign in and access **Bundle Store**, **Create Bundle**, **Decision Engine**, **Assistant**, **Manage Bundles** (admin), and **Analytics**. Interactive API docs are at `http://127.0.0.1:8000/docs`.
-
-## Run Tests
+For the original API, dashboard and full integration suite, first generate their separate local artifacts on a new clone. The existing Desktop checkout already contains them. Use a development MongoDB instance for integration tests.
 
 ```powershell
-.venv\Scripts\python.exe -m unittest discover -s tests -v
+$env:PYTHONPATH="src"
+.\.venv\Scripts\python.exe scripts/run_pipeline.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+## Scope and limitations
+
+The catalogue is frozen before training. It excludes new products and infrequent combinations. The historic UK retail data may transfer poorly to current campaigns. Rankings are evaluated globally and probabilities are uncalibrated. The simulator assumes one pair per conversion. Discount response is hypothetical. Customer IDs and exports should stay private. Keep this unauthenticated dashboard on localhost.
+
+[Architecture](docs/architecture.md) · [Field definitions](docs/data_dictionary.md) · [Viva](docs/viva.md) · [File audit](docs/audit.md) · [Optional authenticated platform](docs/platform.md)

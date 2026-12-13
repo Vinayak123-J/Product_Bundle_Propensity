@@ -14,3 +14,5 @@ seaborn==0.13.2
 pymongo==4.20.2
 python-dotenv==1.2.4
 xgboost==3.4.1
+joblib==1.6.0
+pyarrow==26.0.1

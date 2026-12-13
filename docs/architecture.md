@@ -1,19 +1,26 @@
-# Architecture Overview
+# Campaign architecture
 
-## Package Layout (`src/bundle_propensity/`)
+```mermaid
+flowchart LR
+  A[Both workbook sheets] --> B[Clean invoice lines]
+  B --> C[Pre-cutoff FP-Growth]
+  B --> D[Historical snapshots]
+  C --> D
+  D --> E[Train and evaluate]
+  E --> F[Saved boosted model]
+  F --> G[Current customer scores]
+  G --> H[Batch upserts]
+  B --> H
+  H --> I[(MongoDB)]
+  I --> J[Streamlit]
+  J -->|Feedback| I
+  K[Uploaded CSV] --> L[Session features]
+  F --> L
+  L --> J
+```
 
-- `config.py`: Centralized `Settings` dataclass loading `.env` and resolving `data/` and `artifacts/` paths relative to the repository root.
-- `pipeline/`: End-to-end ML workflow (`data/` loaders & cleansing, `features/` customer & pairwise feature engineering, `eda.py`, `transform_features.py`, `association_rules.py`, `train_propensity.py`, `train_recommender.py`, and `run_all.py`).
-- `db/`: MongoDB persistence repository (`mongo_store.py`) for logging and querying propensity predictions.
-- `api/`: FastAPI application (`main.py`, `dependencies.py`, `schemas/`, `services/`, `routers/`).
-- `dashboard/`: Multipage Streamlit frontend (`streamlit_app.py`, `api_client.py`, `app_pages/`).
-- `assistant/`: Reserved for the Phase 3 read-only AI assistant.
+The shared workbook loader lives in the existing bundle_propensity package. The campaign modules under src use an independent pair target. All commands run from the repository root. MongoDB stores cleaned lines, customer summaries, mined bundles, scores, feedback and a small runs document containing monthly sales and evaluation results. The dashboard reads the published snapshot. Uploads use the local model and MongoDB catalogue in memory.
 
-## Data & Artifacts
+Transaction keys hash the cleaned row. Customer keys use the ID. Predictions use pair plus customer. ReplaceOne upserts run in unordered batches of 2,000. Repeating an identical load updates the same documents. A changed dataset does not prune obsolete keys. Use a fresh database for a different cohort. Publication is not atomic across collections. Avoid serving during reloads.
 
-- `data/raw/`: Immutable source Excel workbook (`online_retail_II.xlsx`).
-- `data/interim/`: Cleansed transactions (`cleaned_online_retail.csv`).
-- `data/processed/`: Feature datasets and complete product catalogue.
-- `artifacts/models/`: Serialized `.pkl` models and scalers.
-- `artifacts/reports/`: JSON/CSV evaluation reports, PCA projections, and association rules.
-- `docs/legacy_testing_report.json`: Archived report from an earlier test run.
+The optional authenticated API uses separate collections except for bundles, where source=retail marks mined records excluded from manual management. The local campaign dashboard has no login. Bind it to localhost and use trusted model files only.
