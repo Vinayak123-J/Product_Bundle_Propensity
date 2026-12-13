@@ -1,4 +1,4 @@
-from src.utils.ui import st, report, cards, catalogue, database, sales
+from src.utils.ui import cards, catalogue, database, report, sales, st
 
 r = report()
 st.caption("CAMPAIGN PLANNING  /  " + r["as_of"])
@@ -22,6 +22,4 @@ with right.container(border=True):
     st.write(
         f"Found together on {p['support']:.2%} of discovery invoices, {p['lift']:.1f} times the independent rate."
     )
-    st.page_link(
-        "pages/explore.py", label="Explore audience", icon=":material/arrow_forward:"
-    )
+    st.page_link("pages/explore.py", label="Explore audience", icon=":material/arrow_forward:")

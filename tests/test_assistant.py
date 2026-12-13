@@ -2,9 +2,9 @@ import socket
 import threading
 import time
 import unittest
-from uuid import uuid4
 from pathlib import Path
 from unittest.mock import patch
+from uuid import uuid4
 
 import requests
 import uvicorn
@@ -61,13 +61,29 @@ class TestLLMProviderFactory(unittest.TestCase):
         base = get_settings()
         self.assertIsInstance(build_llm_provider(base), DeterministicFallbackProvider)
 
-        openai_cfg = Settings(**{**base.__dict__, "llm_provider": "openai", "llm_api_key": "k", "llm_model": "gpt-4o-mini"})
+        openai_cfg = Settings(
+            **{
+                **base.__dict__,
+                "llm_provider": "openai",
+                "llm_api_key": "k",
+                "llm_model": "gpt-4o-mini",
+            }
+        )
         self.assertIsInstance(build_llm_provider(openai_cfg), OpenAICompatibleProvider)
 
-        gemini_cfg = Settings(**{**base.__dict__, "llm_provider": "gemini", "llm_api_key": "k", "llm_model": "gemini-2.0-flash"})
+        gemini_cfg = Settings(
+            **{
+                **base.__dict__,
+                "llm_provider": "gemini",
+                "llm_api_key": "k",
+                "llm_model": "gemini-2.0-flash",
+            }
+        )
         self.assertIsInstance(build_llm_provider(gemini_cfg), GeminiProvider)
 
-        ollama_cfg = Settings(**{**base.__dict__, "llm_provider": "ollama", "llm_model": "llama3.2"})
+        ollama_cfg = Settings(
+            **{**base.__dict__, "llm_provider": "ollama", "llm_model": "llama3.2"}
+        )
         self.assertIsInstance(build_llm_provider(ollama_cfg), OllamaProvider)
 
 
@@ -199,7 +215,11 @@ class TestAssistantApiAndGuardrails(unittest.TestCase):
         self.assertIn("ROC-AUC", r5.json()["reply"])
 
         # 4. Guardrail blocks approve / delete / retrain
-        for forbidden in ("Approve Approved Regency Duo", "Delete all bundles", "Retrain the model"):
+        for forbidden in (
+            "Approve Approved Regency Duo",
+            "Delete all bundles",
+            "Retrain the model",
+        ):
             rf = requests.post(
                 f"{self.base_url}/assistant/chat",
                 json={"message": forbidden, "session_id": "s-chat-1"},
@@ -251,7 +271,9 @@ class TestAssistantApiAndGuardrails(unittest.TestCase):
 
     def test_llm_receives_only_needed_facts_not_secrets(self):
         spy = _FakeSpyProvider()
-        decision_svc = DecisionEngineService(dependencies.get_propensity_service(), self.test_settings)
+        decision_svc = DecisionEngineService(
+            dependencies.get_propensity_service(), self.test_settings
+        )
         bundle_svc = BundleService(self.bundle_repo, decision_svc)
         toolkit = AssistantToolkit(
             decision_service=decision_svc,
@@ -272,7 +294,8 @@ class TestAssistantApiAndGuardrails(unittest.TestCase):
         self.assertEqual(res["provider_used"], "spy_llm")
         self.assertEqual(len(spy.prompts), 1)
         _sys, usr = spy.prompts[0]
-        self.assertIn("How good is the model?", usr)
+        self.assertNotIn("How good is the model?", usr)
+        self.assertTrue(usr.strip())
         self.assertNotIn("auth_secret", usr)
         self.assertNotIn("mongodb_uri", usr)
 
@@ -298,9 +321,15 @@ class TestAssistantApiAndGuardrails(unittest.TestCase):
             analytics_service=missing_analytics,
         )
         svc = AssistantService(toolkit=toolkit, chat_repo=self.chat_repo, settings=missing_cfg)
-        res = svc.chat(username="chat_viewer", message="How good is the model?", session_id="s-missing")
+        res = svc.chat(
+            username="chat_viewer", message="How good is the model?", session_id="s-missing"
+        )
         self.assertIn("missing", res["reply"].lower())
-        rec_res = svc.chat(username="chat_viewer", message="Suggest a bundle for customer 17841", session_id="s-missing")
+        rec_res = svc.chat(
+            username="chat_viewer",
+            message="Suggest a bundle for customer 17841",
+            session_id="s-missing",
+        )
         self.assertFalse(rec_res["evidence_used"][0]["available"])
         self.assertIn("not found", rec_res["reply"].lower())
 

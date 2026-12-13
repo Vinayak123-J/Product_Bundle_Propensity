@@ -95,7 +95,9 @@ class TestMongoDatabaseLayer(unittest.TestCase):
         )
         self.assertEqual(created["status"], "draft")
         self.assertEqual(created["discounted_price"], 7.97)
-        self.assertEqual(created["bundle_signature"], compute_bundle_signature(["22699", "22697", "22698"]))
+        self.assertEqual(
+            created["bundle_signature"], compute_bundle_signature(["22699", "22697", "22698"])
+        )
 
         # Same product set in reversed order must be blocked as duplicate
         with self.assertRaises(DuplicateBundleError):
@@ -119,11 +121,15 @@ class TestMongoDatabaseLayer(unittest.TestCase):
         self.assertEqual(updated["discount_pct"], 15.0)
         self.assertEqual(updated["discounted_price"], 7.52)
 
-        approved = bundles.set_status(created["bundle_id"], new_status="approved", actor="alice_admin")
+        approved = bundles.set_status(
+            created["bundle_id"], new_status="approved", actor="alice_admin"
+        )
         self.assertEqual(approved["status"], "approved")
         self.assertEqual(len(bundles.list_bundles(status="approved", search="Regency")), 1)
 
-        archived = bundles.set_status(created["bundle_id"], new_status="archived", actor="alice_admin")
+        archived = bundles.set_status(
+            created["bundle_id"], new_status="archived", actor="alice_admin"
+        )
         self.assertEqual(archived["status"], "archived")
 
         # Archiving allows creating a fresh active bundle with the same products
@@ -140,7 +146,9 @@ class TestMongoDatabaseLayer(unittest.TestCase):
         self.assertEqual(recreated["status"], "draft")
 
         events = bundles.get_events(bundle_id=created["bundle_id"])
-        self.assertEqual([e["action"] for e in events], ["archived", "approved", "updated", "created"])
+        self.assertEqual(
+            [e["action"] for e in events], ["archived", "approved", "updated", "created"]
+        )
 
         with self.assertRaises(BundleNotFoundError):
             bundles.set_status("missing-id", new_status="approved", actor="alice_admin")

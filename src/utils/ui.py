@@ -1,22 +1,26 @@
-import streamlit as st
 import pandas as pd
+import streamlit as st
+from pymongo.database import Database
+
 from src.db.store import connect
 
 
 @st.cache_resource
-def database():
+def database() -> Database:
+    """Reuse the MongoClient pool across Streamlit reruns."""
     return connect()
 
 
-def report():
+@st.cache_data(ttl=60)
+def report() -> dict:
+    """Return a short-lived copy of the published report."""
     return database().runs.find_one({"_id": "retail"})
 
 
 @st.cache_data(ttl=60)
-def catalogue():
-    return list(
-        database().bundles.find({"source": "retail"}, {"_id": 0}).sort("support", -1)
-    )
+def catalogue() -> list[dict]:
+    """Read the current mined pairs in support order."""
+    return list(database().bundles.find({"source": "retail"}, {"_id": 0}).sort("support", -1))
 
 
 def choose():

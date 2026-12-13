@@ -105,12 +105,60 @@ class TestDataCleansingAndFeatures(unittest.TestCase):
     def test_build_customer_bundle_dataset_and_pair_features(self):
         tx = pd.DataFrame(
             [
-                {"InvoiceNo": "1", "StockCode": "A", "Quantity": 2, "UnitPrice": 5.0, "Revenue": 10.0, "CustomerID": 100, "InvoiceDate": "2011-01-01"},
-                {"InvoiceNo": "2", "StockCode": "B", "Quantity": 1, "UnitPrice": 8.0, "Revenue": 8.0, "CustomerID": 100, "InvoiceDate": "2011-02-01"},
-                {"InvoiceNo": "3", "StockCode": "A", "Quantity": 3, "UnitPrice": 5.0, "Revenue": 15.0, "CustomerID": 200, "InvoiceDate": "2011-02-15"},
-                {"InvoiceNo": "4", "StockCode": "A", "Quantity": 1, "UnitPrice": 5.0, "Revenue": 5.0, "CustomerID": 100, "InvoiceDate": "2011-06-01"},
-                {"InvoiceNo": "4", "StockCode": "B", "Quantity": 2, "UnitPrice": 8.0, "Revenue": 16.0, "CustomerID": 100, "InvoiceDate": "2011-06-01"},
-                {"InvoiceNo": "5", "StockCode": "C", "Quantity": 1, "UnitPrice": 12.0, "Revenue": 12.0, "CustomerID": 200, "InvoiceDate": "2011-06-10"},
+                {
+                    "InvoiceNo": "1",
+                    "StockCode": "A",
+                    "Quantity": 2,
+                    "UnitPrice": 5.0,
+                    "Revenue": 10.0,
+                    "CustomerID": 100,
+                    "InvoiceDate": "2011-01-01",
+                },
+                {
+                    "InvoiceNo": "2",
+                    "StockCode": "B",
+                    "Quantity": 1,
+                    "UnitPrice": 8.0,
+                    "Revenue": 8.0,
+                    "CustomerID": 100,
+                    "InvoiceDate": "2011-02-01",
+                },
+                {
+                    "InvoiceNo": "3",
+                    "StockCode": "A",
+                    "Quantity": 3,
+                    "UnitPrice": 5.0,
+                    "Revenue": 15.0,
+                    "CustomerID": 200,
+                    "InvoiceDate": "2011-02-15",
+                },
+                {
+                    "InvoiceNo": "4",
+                    "StockCode": "A",
+                    "Quantity": 1,
+                    "UnitPrice": 5.0,
+                    "Revenue": 5.0,
+                    "CustomerID": 100,
+                    "InvoiceDate": "2011-06-01",
+                },
+                {
+                    "InvoiceNo": "4",
+                    "StockCode": "B",
+                    "Quantity": 2,
+                    "UnitPrice": 8.0,
+                    "Revenue": 16.0,
+                    "CustomerID": 100,
+                    "InvoiceDate": "2011-06-01",
+                },
+                {
+                    "InvoiceNo": "5",
+                    "StockCode": "C",
+                    "Quantity": 1,
+                    "UnitPrice": 12.0,
+                    "Revenue": 12.0,
+                    "CustomerID": 200,
+                    "InvoiceDate": "2011-06-10",
+                },
             ]
         )
         tx["InvoiceDate"] = pd.to_datetime(tx["InvoiceDate"])

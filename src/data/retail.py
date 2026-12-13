@@ -1,8 +1,9 @@
-import pandas as pd
 import numpy as np
+import pandas as pd
 
 
-def clean(raw):
+def clean(raw: pd.DataFrame) -> pd.DataFrame:
+    """Normalize retail lines while retaining anonymous sales for discovery."""
     d = raw.rename(
         columns={
             "Invoice": "InvoiceNo",
@@ -16,20 +17,14 @@ def clean(raw):
         raise ValueError("Missing columns " + ", ".join(sorted(missing)))
     for key in ["InvoiceNo", "StockCode"]:
         d[key] = (
-            d[key]
-            .astype("string")
-            .str.strip()
-            .str.upper()
-            .str.replace(r"\.0$", "", regex=True)
+            d[key].astype("string").str.strip().str.upper().str.replace(r"\.0$", "", regex=True)
         )
     for key in ["Quantity", "UnitPrice", "CustomerID"]:
-        d[key] = pd.to_numeric(d[key], errors="coerce").replace(
-            [np.inf, -np.inf], np.nan
-        )
+        d[key] = pd.to_numeric(d[key], errors="coerce").replace([np.inf, -np.inf], np.nan)
     d["InvoiceDate"] = pd.to_datetime(d.InvoiceDate, errors="coerce")
-    d["CustomerID"] = d.CustomerID.where(
-        (d.CustomerID > 0) & (d.CustomerID % 1 == 0)
-    ).astype("Int64")
+    d["CustomerID"] = d.CustomerID.where((d.CustomerID > 0) & (d.CustomerID % 1 == 0)).astype(
+        "Int64"
+    )
     d = (
         d.loc[
             d.InvoiceNo.str.len().gt(0)

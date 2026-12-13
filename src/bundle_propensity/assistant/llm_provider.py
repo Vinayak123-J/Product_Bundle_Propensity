@@ -34,7 +34,9 @@ class DeterministicFallbackProvider(LLMProvider):
 class OpenAICompatibleProvider(LLMProvider):
     """OpenAI or OpenAI-compatible chat completions provider."""
 
-    def __init__(self, *, api_key: str, model: str, base_url: str = "", provider_name: str = "openai"):
+    def __init__(
+        self, *, api_key: str, model: str, base_url: str = "", provider_name: str = "openai"
+    ):
         self.api_key = api_key
         self.model = model or "gpt-4o-mini"
         self.base_url = (base_url or "https://api.openai.com/v1").rstrip("/")
@@ -64,7 +66,11 @@ class OpenAICompatibleProvider(LLMProvider):
             data = response.json()
             return data["choices"][0]["message"]["content"].strip()
         except Exception as exc:
-            logger.warning("LLM provider '%s' failed; using grounded fallback (%s)", self.provider_name, type(exc).__name__)
+            logger.warning(
+                "LLM provider '%s' failed; using grounded fallback (%s)",
+                self.provider_name,
+                type(exc).__name__,
+            )
             return None
 
 
@@ -99,7 +105,9 @@ class GeminiProvider(LLMProvider):
             data = response.json()
             return data["candidates"][0]["content"]["parts"][0]["text"].strip()
         except Exception as exc:
-            logger.warning("LLM provider 'gemini' failed; using grounded fallback (%s)", type(exc).__name__)
+            logger.warning(
+                "LLM provider 'gemini' failed; using grounded fallback (%s)", type(exc).__name__
+            )
             return None
 
 
@@ -130,7 +138,9 @@ class OllamaProvider(LLMProvider):
             data = response.json()
             return data["message"]["content"].strip()
         except Exception as exc:
-            logger.warning("LLM provider 'ollama' failed; using grounded fallback (%s)", type(exc).__name__)
+            logger.warning(
+                "LLM provider 'ollama' failed; using grounded fallback (%s)", type(exc).__name__
+            )
             return None
 
 

@@ -15,7 +15,6 @@ from bundle_propensity.api.dependencies import (
     get_app_settings,
     get_mongo_store,
     get_propensity_service,
-    get_user_repository,
 )
 from bundle_propensity.api.routers import (
     analytics,

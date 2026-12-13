@@ -48,13 +48,11 @@ def build_customer_bundle_dataset(
     customer_features["avg_items_per_order"] = (
         customer_features["total_quantity"] / customer_features["total_orders"]
     )
-    customer_features["days_since_last_order"] = (
-        cutoff - customer_features["last_order"]
-    ).dt.days
+    customer_features["days_since_last_order"] = (cutoff - customer_features["last_order"]).dt.days
 
     active_days = (customer_features["last_order"] - customer_features["first_order"]).dt.days + 1
-    customer_features["purchase_frequency"] = (
-        customer_features["total_orders"] / active_days.clip(lower=1)
+    customer_features["purchase_frequency"] = customer_features["total_orders"] / active_days.clip(
+        lower=1
     )
     customer_features["observation_end"] = customer_features["last_order"].dt.strftime("%Y-%m-%d")
 
@@ -62,9 +60,9 @@ def build_customer_bundle_dataset(
     future_bundle_customers = (
         future_baskets[future_baskets >= 2].index.get_level_values("CustomerID").unique()
     )
-    customer_features["bundle_purchased"] = (
-        customer_features.index.isin(future_bundle_customers).astype(int)
-    )
+    customer_features["bundle_purchased"] = customer_features.index.isin(
+        future_bundle_customers
+    ).astype(int)
 
     customer_features = (
         customer_features.drop(columns=["first_order", "last_order"])

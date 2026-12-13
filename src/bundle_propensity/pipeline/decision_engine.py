@@ -8,7 +8,10 @@ from typing import Any
 import pandas as pd
 
 from bundle_propensity.pipeline.features.customer_features import CUSTOMER_FEATURE_COLUMNS
-from bundle_propensity.pipeline.features.product_features import FEATURE_COLUMNS, build_pair_features
+from bundle_propensity.pipeline.features.product_features import (
+    FEATURE_COLUMNS,
+    build_pair_features,
+)
 
 
 @dataclass(frozen=True)
@@ -81,7 +84,7 @@ def parse_association_rules(rules_df: pd.DataFrame) -> list[dict[str, Any]]:
                     "lift": float(row.lift),
                 }
             )
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             continue
     return parsed
 
@@ -143,10 +146,7 @@ def score_customer_items(
     features = build_pair_features(history, pairs, as_of)
     feature_columns = recommender_artifact.get("feature_columns", FEATURE_COLUMNS)
     probabilities = recommender_artifact["model"].predict_proba(features[feature_columns])[:, 1]
-    return {
-        str(code): float(prob)
-        for code, prob in zip(eligible_codes, probabilities)
-    }
+    return {str(code): float(prob) for code, prob in zip(eligible_codes, probabilities)}
 
 
 def _propensity_tier(score: float) -> str:

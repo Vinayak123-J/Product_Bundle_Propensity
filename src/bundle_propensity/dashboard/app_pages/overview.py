@@ -24,7 +24,10 @@ c4.metric("ROC-AUC", f"{metrics.get('roc_auc', 0.0):.4f}", border=True, height="
 
 if records > 0:
     counts_df = pd.DataFrame(
-        {"Outcome": ["No Bundle", "Bundle"], "Customers": [counts.get("No Bundle", 0), counts.get("Bundle", 0)]}
+        {
+            "Outcome": ["No Bundle", "Bundle"],
+            "Customers": [counts.get("No Bundle", 0), counts.get("Bundle", 0)],
+        }
     )
     fig = px.pie(
         counts_df,

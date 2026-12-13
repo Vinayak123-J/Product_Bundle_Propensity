@@ -24,7 +24,9 @@ except requests.RequestException as error:
 if eda:
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Duplicate rows", f"{eda['duplicate_records']:,}", border=True, height="stretch")
-    c2.metric("Cancelled invoices", f"{eda['cancelled_invoice_records']:,}", border=True, height="stretch")
+    c2.metric(
+        "Cancelled invoices", f"{eda['cancelled_invoice_records']:,}", border=True, height="stretch"
+    )
     c3.metric(
         "Invalid quantity",
         f"{eda['negative_or_zero_quantity_records']:,}",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import pandas as pd
@@ -50,10 +51,11 @@ def run_eda(raw_path: Path | None = None, report_path: Path | None = None) -> di
 
     target_path.parent.mkdir(parents=True, exist_ok=True)
     pd.Series(report).to_json(target_path)
-    print("EDA report:", target_path)
-    print("Dataset dimensions:", report["shape"])
+    logging.getLogger(__name__).info("%s %s", "EDA report:", target_path)
+    logging.getLogger(__name__).info("%s %s", "Dataset dimensions:", report["shape"])
     return report
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     run_eda()

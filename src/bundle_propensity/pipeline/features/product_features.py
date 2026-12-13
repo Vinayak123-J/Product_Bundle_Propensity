@@ -46,12 +46,14 @@ def build_pair_features(
         customer_first_date=("InvoiceDate", "min"),
         customer_last_date=("InvoiceDate", "max"),
     )
-    customer["customer_avg_order_value"] = (
-        customer["customer_spend"] / customer["customer_orders"].clip(lower=1)
-    )
+    customer["customer_avg_order_value"] = customer["customer_spend"] / customer[
+        "customer_orders"
+    ].clip(lower=1)
     active_days = (as_of - customer["customer_first_date"]).dt.days.clip(lower=1)
     customer["customer_purchase_frequency"] = customer["customer_orders"] * 30 / active_days
-    customer["customer_recency_days"] = (as_of - customer["customer_last_date"]).dt.days.clip(lower=0)
+    customer["customer_recency_days"] = (as_of - customer["customer_last_date"]).dt.days.clip(
+        lower=0
+    )
 
     recent_customer = (
         history.loc[history["InvoiceDate"] >= as_of - pd.Timedelta(days=90)]

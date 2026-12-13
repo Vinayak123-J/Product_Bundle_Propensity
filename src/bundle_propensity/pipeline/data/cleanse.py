@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import numpy as np
@@ -59,8 +60,8 @@ def cleanse_transactions(
     target_path.parent.mkdir(parents=True, exist_ok=True)
     cleaned.to_csv(target_path, index=False)
 
-    print(f"Original rows: {len(raw_df):,}")
-    print(f"Cleaned rows: {len(cleaned):,}")
-    print(f"Removed rows: {len(raw_df) - len(cleaned):,}")
-    print(f"Saved cleaned dataset: {target_path}")
+    logging.getLogger(__name__).info(f"Original rows: {len(raw_df):,}")
+    logging.getLogger(__name__).info(f"Cleaned rows: {len(cleaned):,}")
+    logging.getLogger(__name__).info(f"Removed rows: {len(raw_df) - len(cleaned):,}")
+    logging.getLogger(__name__).info(f"Saved cleaned dataset: {target_path}")
     return cleaned

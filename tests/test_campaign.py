@@ -1,11 +1,13 @@
 import unittest
-from unittest.mock import patch, MagicMock
-import pandas as pd
-from src.data.retail import clean
-from src.features.snapshot import snapshot, score
-from src.db.store import connect, save
-from src.assistant.answers import answer
+from unittest.mock import MagicMock, patch
+
 import joblib
+import pandas as pd
+
+from src.assistant.answers import answer
+from src.data.retail import clean
+from src.db.store import connect, save
+from src.features.snapshot import score, snapshot
 
 
 class CampaignTests(unittest.TestCase):
@@ -86,18 +88,14 @@ class CampaignTests(unittest.TestCase):
 
     def test_assistant(self):
         db = MagicMock()
-        db.runs.find_one.return_value = {
-            "sales": [{"Revenue": 14, "InvoiceDate": "May"}]
-        }
+        db.runs.find_one.return_value = {"sales": [{"Revenue": 14, "InvoiceDate": "May"}]}
         self.assertIn("May", answer("peak sales", db))
 
     def test_unavailable_database(self):
-        from streamlit.testing.v1 import AppTest
         from pymongo.errors import ServerSelectionTimeoutError
+        from streamlit.testing.v1 import AppTest
 
-        with patch(
-            "src.utils.ui.database", side_effect=ServerSelectionTimeoutError("offline")
-        ):
+        with patch("src.utils.ui.database", side_effect=ServerSelectionTimeoutError("offline")):
             app = AppTest.from_file("../app/main.py").run(timeout=30)
             self.assertFalse(app.exception)
             self.assertIn("MongoDB unavailable", app.error[0].value)
@@ -118,7 +116,5 @@ class CampaignTests(unittest.TestCase):
             for decision in ["Accept", "Reject"]:
                 app.button(key=decision).click().run(timeout=30)
                 self.assertFalse(app.exception)
-                self.assertEqual(
-                    db.feedback.insert_one.call_args.args[0]["decision"], decision
-                )
+                self.assertEqual(db.feedback.insert_one.call_args.args[0]["decision"], decision)
             self.assertEqual(db.feedback.insert_one.call_count, 2)

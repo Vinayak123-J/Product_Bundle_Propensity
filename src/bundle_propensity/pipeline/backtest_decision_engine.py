@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +27,10 @@ from bundle_propensity.pipeline.features.customer_features import (
     CUSTOMER_FEATURE_COLUMNS,
     build_customer_bundle_dataset,
 )
-from bundle_propensity.pipeline.features.product_features import FEATURE_COLUMNS, build_pair_features
+from bundle_propensity.pipeline.features.product_features import (
+    FEATURE_COLUMNS,
+    build_pair_features,
+)
 from bundle_propensity.pipeline.train_recommender import (
     ACTIVE_CUSTOMER_DAYS,
     HORIZON_DAYS,
@@ -327,9 +331,11 @@ def run_leakage_free_backtest(
         if str(row.StockCode).strip() in catalogue_map
     ][: policy.max_bundle_items]
     best_seller_price = round(sum(catalogue_map[c]["unit_price"] for c in best_seller_codes), 2)
-    best_seller_offers = [
-        (cid, best_seller_codes, best_seller_price) for cid in active_customers
-    ] if len(best_seller_codes) >= 2 else []
+    best_seller_offers = (
+        [(cid, best_seller_codes, best_seller_price) for cid in active_customers]
+        if len(best_seller_codes) >= 2
+        else []
+    )
 
     actual_bought = (
         future.groupby("CustomerID")["StockCode"]
@@ -380,9 +386,10 @@ def generate_and_save_backtest(output_path: Path | None = None) -> dict[str, Any
 
     target_path.parent.mkdir(parents=True, exist_ok=True)
     target_path.write_text(json.dumps(report, indent=4), encoding="utf-8")
-    print("Saved Decision Engine backtest report:", target_path)
+    logging.getLogger(__name__).info("%s %s", "Saved Decision Engine backtest report:", target_path)
     return report
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     generate_and_save_backtest()

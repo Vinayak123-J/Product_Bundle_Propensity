@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import pandas as pd
@@ -46,15 +47,19 @@ def build_product_catalogue(
     catalogue = product_descriptions.to_frame().join(sales, how="left").reset_index()
     catalogue["TotalQuantitySold"] = catalogue["TotalQuantitySold"].fillna(0).astype("int64")
     catalogue["NumberOfInvoices"] = catalogue["NumberOfInvoices"].fillna(0).astype("int64")
-    catalogue["NumberOfUniqueCustomers"] = catalogue["NumberOfUniqueCustomers"].fillna(0).astype("int64")
+    catalogue["NumberOfUniqueCustomers"] = (
+        catalogue["NumberOfUniqueCustomers"].fillna(0).astype("int64")
+    )
     catalogue["TotalRevenue"] = catalogue["TotalRevenue"].fillna(0.0)
     catalogue = catalogue.sort_values(["TotalQuantitySold", "TotalRevenue"], ascending=False)
 
     target_path.parent.mkdir(parents=True, exist_ok=True)
     catalogue.to_csv(target_path, index=False)
 
-    print(f"Raw unique StockCodes: {len(product_descriptions):,}")
-    print(f"Catalogue rows written: {len(catalogue):,}")
-    print(f"Products with valid sales: {int(catalogue['NumberOfInvoices'].gt(0).sum()):,}")
-    print(f"Saved product catalogue: {target_path}")
+    logging.getLogger(__name__).info(f"Raw unique StockCodes: {len(product_descriptions):,}")
+    logging.getLogger(__name__).info(f"Catalogue rows written: {len(catalogue):,}")
+    logging.getLogger(__name__).info(
+        f"Products with valid sales: {int(catalogue['NumberOfInvoices'].gt(0).sum()):,}"
+    )
+    logging.getLogger(__name__).info(f"Saved product catalogue: {target_path}")
     return catalogue

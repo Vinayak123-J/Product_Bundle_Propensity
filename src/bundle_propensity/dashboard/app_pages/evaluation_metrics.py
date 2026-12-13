@@ -60,6 +60,18 @@ if rec_metrics:
     st.subheader("30-day product recommender (chronological holdout)")
     r1, r2, r3, r4 = st.columns(4)
     r1.metric("Model", rec_metrics.get("model", "Unknown"), border=True, height="stretch")
-    r2.metric("Weighted ROC-AUC", f"{rec_metrics.get('roc_auc', 0):.4f}", border=True, height="stretch")
-    r3.metric("Training samples", f"{rec_metrics.get('training_samples', 0):,}", border=True, height="stretch")
-    r4.metric("Holdout samples", f"{rec_metrics.get('testing_samples', 0):,}", border=True, height="stretch")
+    r2.metric(
+        "Weighted ROC-AUC", f"{rec_metrics.get('roc_auc', 0):.4f}", border=True, height="stretch"
+    )
+    r3.metric(
+        "Training samples",
+        f"{rec_metrics.get('training_samples', 0):,}",
+        border=True,
+        height="stretch",
+    )
+    r4.metric(
+        "Holdout samples",
+        f"{rec_metrics.get('testing_samples', 0):,}",
+        border=True,
+        height="stretch",
+    )

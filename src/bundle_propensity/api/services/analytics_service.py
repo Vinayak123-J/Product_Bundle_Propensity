@@ -80,10 +80,7 @@ class AnalyticsService:
             for col in df.select_dtypes("number").columns
             if col not in ("CustomerID", "bundle_purchased")
         ]
-        defaults = {
-            col: float(val)
-            for col, val in df.mean(numeric_only=True).to_dict().items()
-        }
+        defaults = {col: float(val) for col, val in df.mean(numeric_only=True).to_dict().items()}
         return {
             "available": True,
             "total_rows": int(len(df)),

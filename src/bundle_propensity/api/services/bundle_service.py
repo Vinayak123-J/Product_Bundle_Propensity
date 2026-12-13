@@ -43,7 +43,9 @@ class BundleService:
                 "stock_code": code,
                 "description": str(row.Description).strip() or code,
                 "unit_price": float(price),
-                "total_quantity_sold": int(row.TotalQuantitySold) if pd.notna(row.TotalQuantitySold) else 0,
+                "total_quantity_sold": int(row.TotalQuantitySold)
+                if pd.notna(row.TotalQuantitySold)
+                else 0,
             }
         return mapping
 
@@ -158,7 +160,9 @@ class BundleService:
 
             names = [cat_map[c]["description"] for c in codes]
             price = round(sum(cat_map[c]["unit_price"] for c in codes), 2)
-            title = " + ".join(n[:28] for n in names[:2]) + (f" (+{len(names) - 2})" if len(names) > 2 else "")
+            title = " + ".join(n[:28] for n in names[:2]) + (
+                f" (+{len(names) - 2})" if len(names) > 2 else ""
+            )
             suggestions.append(
                 {
                     "name": title,

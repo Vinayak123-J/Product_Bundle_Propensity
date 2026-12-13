@@ -93,7 +93,9 @@ if decide_tab.open:
             st.subheader("Evidence card")
             m1, m2, m3, m4 = st.columns(4)
             m1.metric("Past orders", f"{hist['total_orders']:,}", border=True, height="stretch")
-            m2.metric("Total spending", f"${hist['total_spending']:,.2f}", border=True, height="stretch")
+            m2.metric(
+                "Total spending", f"${hist['total_spending']:,.2f}", border=True, height="stretch"
+            )
             m3.metric(
                 "Propensity score",
                 f"{scores['propensity_score']:.1%} ({scores['propensity_tier']})",
@@ -129,8 +131,12 @@ if decide_tab.open:
                     st.markdown("**Association rule evidence**")
                     if rule:
                         r1, r2, r3 = st.columns(3)
-                        r1.metric("Support", f"{rule['support']:.2%}", border=True, height="stretch")
-                        r2.metric("Confidence", f"{rule['confidence']:.1%}", border=True, height="stretch")
+                        r1.metric(
+                            "Support", f"{rule['support']:.2%}", border=True, height="stretch"
+                        )
+                        r2.metric(
+                            "Confidence", f"{rule['confidence']:.1%}", border=True, height="stretch"
+                        )
                         r3.metric("Lift", f"{rule['lift']:.2f}", border=True, height="stretch")
                         st.caption(
                             f"If bought: {', '.join(rule['antecedent_names'])} → "
@@ -227,7 +233,11 @@ if simulate_tab.open:
             s1, s2, s3 = st.columns(3)
             with s1:
                 bundle_price = st.number_input(
-                    "Bundle price ($)", min_value=0.01, max_value=100_000.0, value=default_price, step=0.5
+                    "Bundle price ($)",
+                    min_value=0.01,
+                    max_value=100_000.0,
+                    value=default_price,
+                    step=0.5,
                 )
                 discount_pct = st.number_input(
                     "Discount (%)", min_value=0.0, max_value=100.0, value=10.0, step=1.0
@@ -237,7 +247,11 @@ if simulate_tab.open:
                     "Assumed gross margin (%)", min_value=0.0, max_value=100.0, value=40.0, step=1.0
                 )
                 expected_uptake_pct = st.number_input(
-                    "Assumed expected uptake (%)", min_value=0.0, max_value=100.0, value=15.0, step=1.0
+                    "Assumed expected uptake (%)",
+                    min_value=0.0,
+                    max_value=100.0,
+                    value=15.0,
+                    step=1.0,
                 )
             with s3:
                 target_customers = st.number_input(
@@ -289,6 +303,8 @@ if simulate_tab.open:
                     height="stretch",
                 )
                 if not res["margin_positive"]:
-                    st.warning("At this discount and assumed margin, unit profit is zero or negative.")
+                    st.warning(
+                        "At this discount and assumed margin, unit profit is zero or negative."
+                    )
             except requests.RequestException as error:
                 st.error(f"Simulation failed: {extract_api_error(error)}")

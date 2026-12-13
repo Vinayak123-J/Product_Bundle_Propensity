@@ -94,7 +94,9 @@ def customer_data_csv(analytics: AnalyticsService = Depends(get_analytics_servic
 def rules_csv(analytics: AnalyticsService = Depends(get_analytics_service)):
     path = analytics.settings.association_rules_path
     if not path.exists():
-        raise HTTPException(status_code=404, detail="Association rules have not been generated yet.")
+        raise HTTPException(
+            status_code=404, detail="Association rules have not been generated yet."
+        )
     return StreamingResponse(
         path.open("rb"),
         media_type="text/csv",

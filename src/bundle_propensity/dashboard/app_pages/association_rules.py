@@ -50,9 +50,7 @@ selected_antecedents = st.multiselect(
     key="rules_antecedents_filter",
 )
 visible_rules = (
-    rules[rules["antecedents"].isin(selected_antecedents)]
-    if selected_antecedents
-    else rules
+    rules[rules["antecedents"].isin(selected_antecedents)] if selected_antecedents else rules
 )
 st.dataframe(
     visible_rules.head(100),

@@ -1,4 +1,4 @@
-from src.utils.ui import st, report, cards, sales, database, pd
+from src.utils.ui import cards, database, pd, report, sales, st
 
 r = report()
 st.title("Data insights")
@@ -12,9 +12,7 @@ cards(
 sales(r)
 st.subheader("Returning customer profiles")
 df = pd.DataFrame(
-    database().customers.find(
-        {"_id": {"$regex": "^retail:"}}, {"_id": 0, "CustomerID": 0}
-    )
+    database().customers.find({"_id": {"$regex": "^retail:"}}, {"_id": 0, "CustomerID": 0})
 )
 st.dataframe(
     df.describe().round(2),

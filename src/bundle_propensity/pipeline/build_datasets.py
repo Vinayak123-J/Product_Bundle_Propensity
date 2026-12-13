@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import pandas as pd
@@ -25,11 +26,14 @@ def run_customer_dataset(
 
     target_path.parent.mkdir(parents=True, exist_ok=True)
     dataset.to_csv(target_path, index=False)
-    print("Customer dataset generated:", target_path, "shape:", dataset.shape)
+    logging.getLogger(__name__).info(
+        "%s %s %s %s", "Customer dataset generated:", target_path, "shape:", dataset.shape
+    )
     return dataset
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     cleanse_transactions()
     run_customer_dataset()
     build_product_catalogue()

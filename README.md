@@ -28,6 +28,10 @@ flowchart LR
   Scores --> MongoDB
   Clean --> MongoDB
   MongoDB --> Streamlit
+  Streamlit --> Assistant --> Queries[Fixed read-only queries]
+  Queries --> MongoDB
+  Queries --> Reports[Saved metrics and metadata]
+  Assistant --> Summaries[Optional aggregate phrasing]
   Streamlit --> Feedback[(MongoDB feedback)]
   CSV --> Streamlit
   Training --> Model --> Streamlit
@@ -88,6 +92,42 @@ $env:PYTHONPATH="src"
 .\.venv\Scripts\python.exe scripts/run_pipeline.py
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+## AI Assistant
+
+![Assistant showing ranked pairs and the MongoDB records behind the answer](reports/figures/assistant.png)
+
+Select **AI Assistant** in the dashboard. Choose a product and a pair or include the stock codes in a question. The newest reply appears first. Open **Source data** to inspect its evidence. The session keeps the last 20 questions until you clear chat or close the session.
+
+|Try asking|How the answer is calculated|
+|---|---|
+|Which bundles have the highest lift?|Rank the mined catalogue by association lift.|
+|What should I bundle with this product?|Filter on either side of the selected product and compare lift. Try “What should I bundle with 21212?”|
+|Which customers should I target for this bundle?|Read the five highest stored probabilities for the selected pair. Customer data stays local.|
+|Why was this bundle recommended?|Show support, directional confidence and lift for that pair. This explains discovery, not individual model attribution.|
+|How accurate is the model?|Compare saved metadata and metrics with the published MongoDB run. Report ROC AUC, average precision and precision at 500. No threshold accuracy was measured.|
+
+### How it works
+
+Streamlit sends the question to `src/assistant/answers.py`. A fixed set of intents selects read-only functions in `src/assistant/queries.py`. A customer ID must be a positive integer. Pair IDs come from the catalogue. User text never becomes executable code, a MongoDB expression or a provider prompt. Unsupported questions receive a clarification or a missing-data response.
+
+By default `LLM_PROVIDER=none` uses local rules. MongoDB must be running. For optional phrasing, configure `LLM_PROVIDER`, `LLM_MODEL` and `LLM_API_KEY` in the local .env and restart Streamlit. Use openai, openai_compatible, gemini or ollama. Set `LLM_BASE_URL` only for a trusted compatible endpoint or local Ollama. Ollama needs a locally available model and no key.
+
+Only a prepared aggregate summary can go to a provider. Customer questions bypass it. The campaign page keeps the verified answer and labels optional provider text separately. Missing credentials, errors, empty responses or changed numbers revert to local text. Matching numbers cannot guarantee correct interpretation. Verify the evidence before making a decision. The separate authenticated platform restricts provider requests to aggregate model quality.
+
+Catalogue and report caches expire after 60 seconds. The upload estimator is cached by file modification time. Chat history is session-local. Close the session or clear it before sharing the screen.
+
+## Development checks
+
+Run these commands in the activated project environment after installing requirements. The sample suite uses small test fixtures and a mocked database. It requires neither the workbook nor a provider key. GitHub Actions runs the same checks on pushes and pull requests.
+
+```powershell
+python -m ruff check .
+python -m ruff format --check .
+python -m pytest -q tests/test_campaign.py tests/test_grounding.py
+```
+
+For the full integration suite, make sure MongoDB and both sets of local pipeline artifacts are available as described above. Run `python -m pytest -q`.
 
 ## Scope and limitations
 

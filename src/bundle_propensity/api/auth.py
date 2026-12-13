@@ -12,7 +12,7 @@ from typing import Any
 
 from fastapi import Depends, Header, HTTPException, status
 
-from bundle_propensity.api.dependencies import get_app_settings, get_user_repository
+from bundle_propensity.api.dependencies import get_app_settings
 from bundle_propensity.config import Settings
 from bundle_propensity.db import DuplicateUserError, UserRepository
 
@@ -42,7 +42,9 @@ def create_access_token(
 ) -> str:
     """Create a signed stateless bearer token."""
     now = int(time.time())
-    header = _b64url_encode(json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode("utf-8"))
+    header = _b64url_encode(
+        json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode("utf-8")
+    )
     payload_dict = {"sub": username, "role": role, "iat": now, "exp": now + ttl_seconds}
     payload = _b64url_encode(json.dumps(payload_dict, separators=(",", ":")).encode("utf-8"))
     signing_input = f"{header}.{payload}".encode("ascii")
@@ -142,5 +144,5 @@ def bootstrap_users_from_settings(user_repo: UserRepository, settings: Settings)
             try:
                 if user_repo.get_user(username) is None:
                     user_repo.create_user(username=username, password=password, role=role)
-            except (DuplicateUserError, Exception):
+            except DuplicateUserError, Exception:
                 continue

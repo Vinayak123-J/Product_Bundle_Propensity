@@ -12,7 +12,9 @@ except requests.RequestException as error:
     st.stop()
 
 if not eda:
-    st.info("Run `python -m bundle_propensity.pipeline.run_all --steps eda` to create the EDA report.")
+    st.info(
+        "Run `python -m bundle_propensity.pipeline.run_all --steps eda` to create the EDA report."
+    )
     st.stop()
 
 c1, c2, c3, c4 = st.columns(4)

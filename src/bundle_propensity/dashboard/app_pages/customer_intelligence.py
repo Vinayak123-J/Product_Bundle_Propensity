@@ -47,7 +47,9 @@ try:
     st.subheader(f"Customer {selected_customer}")
 
     metrics_row = st.columns(5)
-    metrics_row[0].metric("Total orders", f"{summary['total_orders']:,}", border=True, height="stretch")
+    metrics_row[0].metric(
+        "Total orders", f"{summary['total_orders']:,}", border=True, height="stretch"
+    )
     metrics_row[1].metric(
         "Total spending", f"${summary['total_spending']:,.2f}", border=True, height="stretch"
     )
@@ -142,7 +144,9 @@ try:
         history_page = st.number_input(
             "History page", min_value=1, value=1, step=1, key="customer_history_page"
         )
-    history_data = fetch_customer_history(int(selected_customer), page=int(history_page), page_size=100)
+    history_data = fetch_customer_history(
+        int(selected_customer), page=int(history_page), page_size=100
+    )
     history_df = pd.DataFrame(history_data["transactions"])
     if not history_df.empty:
         st.caption(
@@ -161,7 +165,9 @@ try:
                 "stock_code": st.column_config.TextColumn("StockCode"),
                 "quantity": st.column_config.NumberColumn("Quantity", format="%d"),
                 "unit_price": st.column_config.NumberColumn("Unit price", format="$%.2f"),
-                "transaction_value": st.column_config.NumberColumn("Transaction value", format="$%.2f"),
+                "transaction_value": st.column_config.NumberColumn(
+                    "Transaction value", format="$%.2f"
+                ),
             },
         )
     with history_export_col:
@@ -203,8 +209,12 @@ try:
                         column_config={
                             "stock_code": st.column_config.TextColumn("StockCode"),
                             "product_name": st.column_config.TextColumn("Product"),
-                            "unit_price": st.column_config.NumberColumn("Unit price", format="$%.2f"),
-                            "propensity_percentage": st.column_config.TextColumn("30-day propensity"),
+                            "unit_price": st.column_config.NumberColumn(
+                                "Unit price", format="$%.2f"
+                            ),
+                            "propensity_percentage": st.column_config.TextColumn(
+                                "30-day propensity"
+                            ),
                             "recommendation_explanation": st.column_config.TextColumn(
                                 "Why recommended", width="large"
                             ),
@@ -223,8 +233,12 @@ try:
                         column_config={
                             "stock_code": st.column_config.TextColumn("StockCode"),
                             "product_name": st.column_config.TextColumn("Product"),
-                            "unit_price": st.column_config.NumberColumn("Unit price", format="$%.2f"),
-                            "propensity_percentage": st.column_config.TextColumn("30-day propensity"),
+                            "unit_price": st.column_config.NumberColumn(
+                                "Unit price", format="$%.2f"
+                            ),
+                            "propensity_percentage": st.column_config.TextColumn(
+                                "30-day propensity"
+                            ),
                             "recommendation_explanation": st.column_config.TextColumn(
                                 "Why recommended", width="large"
                             ),

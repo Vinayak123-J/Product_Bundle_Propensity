@@ -11,6 +11,12 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROCESSED = PROJECT_ROOT / "data" / "processed"
+REPORTS = PROJECT_ROOT / "reports"
+MODELS = PROJECT_ROOT / "models"
+PAIR_MODEL = MODELS / "pairs.joblib"
+METADATA = MODELS / "metadata.json"
+METRICS = REPORTS / "metrics.json"
 _FALLBACK_AUTH_SECRET = secrets.token_hex(32)
 
 
@@ -77,8 +83,8 @@ def get_settings() -> Settings:
 
     data_dir = PROJECT_ROOT / "data"
     artifacts_dir = PROJECT_ROOT
-    models_dir = artifacts_dir / "models"
-    reports_dir = artifacts_dir / "reports"
+    models_dir = MODELS
+    reports_dir = REPORTS
 
     return Settings(
         project_root=PROJECT_ROOT,
@@ -113,7 +119,8 @@ def get_settings() -> Settings:
         api_port=int(os.getenv("API_PORT", "8000")),
         bundle_api_url=os.getenv("BUNDLE_API_URL", "http://127.0.0.1:8000"),
         mongodb_uri=os.getenv("MONGO_URI") or os.getenv("MONGODB_URI", "mongodb://localhost:27017"),
-        mongodb_database=os.getenv("MONGO_DB") or os.getenv("MONGODB_DATABASE", "bundle_propensity"),
+        mongodb_database=os.getenv("MONGO_DB")
+        or os.getenv("MONGODB_DATABASE", "bundle_propensity"),
         auth_secret=os.getenv("AUTH_SECRET") or _FALLBACK_AUTH_SECRET,
         auth_token_ttl_seconds=int(os.getenv("AUTH_TOKEN_TTL_SECONDS", "28800")),
         api_key=os.getenv("API_KEY", ""),

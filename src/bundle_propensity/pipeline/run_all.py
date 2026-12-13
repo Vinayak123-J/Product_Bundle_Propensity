@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 from collections.abc import Callable
 
 from bundle_propensity.pipeline.association_rules import run_association_rules
@@ -34,14 +35,14 @@ def run_pipeline(steps: list[str] | None = None) -> None:
     for step_name in ordered_steps:
         if step_name not in PIPELINE_STEPS:
             raise ValueError(
-                f"Unknown pipeline step '{step_name}'. "
-                f"Valid steps: {', '.join(PIPELINE_STEPS)}"
+                f"Unknown pipeline step '{step_name}'. Valid steps: {', '.join(PIPELINE_STEPS)}"
             )
-        print(f"\n=== Running step: {step_name} ===")
+        logging.getLogger(__name__).info(f"\n=== Running step: {step_name} ===")
         PIPELINE_STEPS[step_name]()
 
 
 def main() -> None:
+    logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser(description="Run product bundle propensity ML pipeline steps.")
     parser.add_argument(
         "--steps",
@@ -54,4 +55,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     main()

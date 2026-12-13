@@ -6,7 +6,7 @@ import math
 import re
 import uuid
 from datetime import datetime, timezone
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from pymongo import ASCENDING, DESCENDING
@@ -347,7 +347,9 @@ class BundleRepository:
         bundle_price: float | None = None,
     ) -> dict[str, Any]:
         bundles, _ = self._require_collections()
-        existing = bundles.find_one({"bundle_id": str(bundle_id).strip(), "source": {"$ne": "retail"}})
+        existing = bundles.find_one(
+            {"bundle_id": str(bundle_id).strip(), "source": {"$ne": "retail"}}
+        )
         if existing is None:
             raise BundleNotFoundError(f"Bundle '{bundle_id}' was not found.")
 
@@ -372,13 +374,20 @@ class BundleRepository:
 
         if product_codes is not None or product_names is not None:
             if product_codes is None or product_names is None:
-                raise ValidationError("Both product_codes and product_names must be provided together.")
+                raise ValidationError(
+                    "Both product_codes and product_names must be provided together."
+                )
             clean_codes = [str(c).strip() for c in product_codes if str(c).strip()]
             clean_names = [str(n).strip() for n in product_names if str(n).strip()]
             if len(clean_codes) != len(clean_names) or len(set(clean_codes)) != len(clean_codes):
-                raise ValidationError("product_codes and product_names must be unique and equal length.")
+                raise ValidationError(
+                    "product_codes and product_names must be unique and equal length."
+                )
             new_sig = compute_bundle_signature(clean_codes)
-            if new_sig != existing["bundle_signature"] and existing["status"] in {"draft", "approved"}:
+            if new_sig != existing["bundle_signature"] and existing["status"] in {
+                "draft",
+                "approved",
+            }:
                 dup = bundles.find_one(
                     {
                         "bundle_id": {"$ne": existing["bundle_id"]},
@@ -436,7 +445,9 @@ class BundleRepository:
         if clean_status not in VALID_BUNDLE_STATUSES:
             raise ValidationError(f"Status must be one of: {sorted(VALID_BUNDLE_STATUSES)}")
 
-        existing = bundles.find_one({"bundle_id": str(bundle_id).strip(), "source": {"$ne": "retail"}})
+        existing = bundles.find_one(
+            {"bundle_id": str(bundle_id).strip(), "source": {"$ne": "retail"}}
+        )
         if existing is None:
             raise BundleNotFoundError(f"Bundle '{bundle_id}' was not found.")
 
@@ -479,7 +490,9 @@ class BundleRepository:
 
     def get_events(self, bundle_id: str | None = None, limit: int = 100) -> list[dict[str, Any]]:
         _, events = self._require_collections()
-        query = {"bundle_id": str(bundle_id).strip(), "source": {"$ne": "retail"}} if bundle_id else {}
+        query = (
+            {"bundle_id": str(bundle_id).strip(), "source": {"$ne": "retail"}} if bundle_id else {}
+        )
         cursor = events.find(query).sort("timestamp", DESCENDING).limit(limit)
         return [_serialize_doc(doc) for doc in cursor]
 
@@ -573,7 +586,9 @@ class ChatHistoryRepository:
             results.append(
                 {
                     "session_id": doc["_id"],
-                    "last_message_at": last_dt.isoformat() if isinstance(last_dt, datetime) else last_dt,
+                    "last_message_at": last_dt.isoformat()
+                    if isinstance(last_dt, datetime)
+                    else last_dt,
                     "last_content": doc["last_content"],
                     "message_count": doc["message_count"],
                 }

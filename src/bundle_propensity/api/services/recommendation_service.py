@@ -11,7 +11,10 @@ import pandas as pd
 
 from bundle_propensity.config import get_settings
 from bundle_propensity.pipeline.data.loader import load_cleaned_transactions, load_product_catalogue
-from bundle_propensity.pipeline.features.product_features import FEATURE_COLUMNS, build_pair_features
+from bundle_propensity.pipeline.features.product_features import (
+    FEATURE_COLUMNS,
+    build_pair_features,
+)
 
 
 @lru_cache(maxsize=1)
@@ -166,8 +169,7 @@ def customer_analytics(customer_id: int) -> dict[str, Any] | None:
             for date, group in timeline.groupby(timeline["InvoiceDate"].dt.date)
         ],
         "monthly_spending": [
-            {"month": str(month), "spending": float(amount)}
-            for month, amount in monthly.items()
+            {"month": str(month), "spending": float(amount)} for month, amount in monthly.items()
         ],
         "top_products": [
             {
@@ -239,18 +241,18 @@ def _rule_explanation(stock_code: str, prior_products: set[str]) -> str | None:
         if antecedents and antecedents.issubset(prior_products) and stock_code in consequents:
             try:
                 matches.append((float(row.confidence), float(row.lift), antecedents))
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 continue
     if not matches:
         return None
     confidence, lift, antecedents = max(matches, key=lambda match: (match[0], match[1]))
     catalogue = load_catalogue().set_index("StockCode")
     descriptions = [
-        str(catalogue.loc[code, "Description"])
-        for code in antecedents
-        if code in catalogue.index
+        str(catalogue.loc[code, "Description"]) for code in antecedents if code in catalogue.index
     ]
-    antecedent_name = ", ".join(descriptions) if descriptions else "items in this customer's history"
+    antecedent_name = (
+        ", ".join(descriptions) if descriptions else "items in this customer's history"
+    )
     return (
         f"Historical baskets often pair this with {antecedent_name} "
         f"(association-rule confidence {confidence:.1%}, lift {lift:.2f})."

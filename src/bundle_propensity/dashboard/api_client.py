@@ -91,6 +91,7 @@ def _patch_json(
 
 # --- Auth ---
 
+
 def login_user(username: str, password: str) -> dict[str, Any]:
     return _post_json("/auth/login", {"username": username, "password": password}, timeout=10)
 
@@ -100,6 +101,7 @@ def fetch_current_user(token: str) -> dict[str, Any]:
 
 
 # --- Health & Analytics ---
+
 
 def fetch_health() -> dict[str, Any]:
     return _get_json("/health", timeout=5)
@@ -154,6 +156,7 @@ def post_prediction(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 # --- Products & Customers ---
+
 
 @st.cache_data(ttl="2m", show_spinner=False)
 def fetch_products(
@@ -213,6 +216,7 @@ def fetch_csv_bytes(path: str, timeout: int = 30, token: str | None = None) -> b
 
 
 # --- Bundle Store ---
+
 
 def fetch_bundles(
     token: str,
@@ -293,6 +297,7 @@ def export_bundles_csv(
 
 # --- Decision Engine ---
 
+
 @st.cache_data(ttl="2m", show_spinner=False)
 def fetch_decision_for_customer(token: str, customer_id: int) -> dict[str, Any]:
     return _get_json(f"/decision-engine/customers/{customer_id}", timeout=60, token=token)
@@ -308,6 +313,7 @@ def simulate_decision_profit(token: str, payload: dict[str, Any]) -> dict[str, A
 
 
 # --- AI Assistant ---
+
 
 def send_assistant_chat(
     token: str,
@@ -325,5 +331,6 @@ def send_assistant_chat(
 
 
 def fetch_assistant_history(token: str, session_id: str) -> dict[str, Any]:
-    return _get_json("/assistant/history", params={"session_id": session_id}, timeout=15, token=token)
-
+    return _get_json(
+        "/assistant/history", params={"session_id": session_id}, timeout=15, token=token
+    )

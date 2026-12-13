@@ -1,13 +1,16 @@
 import numpy as np
-from sklearn.metrics import roc_auc_score, average_precision_score
-from sklearn.linear_model import LogisticRegression
-from sklearn.preprocessing import StandardScaler
-from sklearn.pipeline import make_pipeline
+import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import average_precision_score, roc_auc_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
 from src.features.snapshot import FEATURES
 
 
-def compare(train, test):
+def compare(train: pd.DataFrame, test: pd.DataFrame) -> tuple[HistGradientBoostingClassifier, dict]:
+    """Evaluate three rankers on the same ordered holdout."""
     y = test.target
     results = {}
 

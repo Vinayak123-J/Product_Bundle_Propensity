@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 import pandas as pd
 from mlxtend.frequent_patterns import apriori, association_rules, fpgrowth
 
@@ -25,8 +27,8 @@ def run_association_rules(min_support: float = 0.02, top_n_products: int = 300) 
 
     apriori_items = apriori(basket, min_support=min_support, use_colnames=True)
     fp_items = fpgrowth(basket, min_support=min_support, use_colnames=True)
-    print("Apriori frequent itemsets:", len(apriori_items))
-    print("FP-Growth frequent itemsets:", len(fp_items))
+    logging.getLogger(__name__).info("%s %s", "Apriori frequent itemsets:", len(apriori_items))
+    logging.getLogger(__name__).info("%s %s", "FP-Growth frequent itemsets:", len(fp_items))
 
     rules = association_rules(fp_items, metric="lift", min_threshold=1.0).sort_values(
         ["lift", "confidence", "support"], ascending=False
@@ -40,9 +42,12 @@ def run_association_rules(min_support: float = 0.02, top_n_products: int = 300) 
 
     settings.association_rules_path.parent.mkdir(parents=True, exist_ok=True)
     rules.to_csv(settings.association_rules_path, index=False)
-    print(f"Saved {len(rules):,} association rules: {settings.association_rules_path}")
+    logging.getLogger(__name__).info(
+        f"Saved {len(rules):,} association rules: {settings.association_rules_path}"
+    )
     return rules
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     run_association_rules()

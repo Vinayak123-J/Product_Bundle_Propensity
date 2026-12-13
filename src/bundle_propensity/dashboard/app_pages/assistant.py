@@ -89,7 +89,10 @@ if pending_draft:
             if st.button("Cancel", icon=":material/cancel:", key="assistant_cancel_save_btn"):
                 st.session_state["assistant_pending_draft"] = None
                 st.session_state["assistant_messages"].append(
-                    {"role": "assistant", "content": "Draft save canceled. Nothing was written to the store."}
+                    {
+                        "role": "assistant",
+                        "content": "Draft save canceled. Nothing was written to the store.",
+                    }
                 )
                 st.rerun()
 

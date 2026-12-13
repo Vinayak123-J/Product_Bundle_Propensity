@@ -16,3 +16,5 @@ python-dotenv==1.2.4
 xgboost==3.4.1
 joblib==1.6.0
 pyarrow==26.0.1
+pytest==9.0.2
+ruff==0.17.7

@@ -74,7 +74,9 @@ with st.container(border=True):
         with p_pick_col:
             if products:
                 options = [str(p["StockCode"]) for p in products]
-                label_map = {str(p["StockCode"]): f"{p['StockCode']} — {p['Description']}" for p in products}
+                label_map = {
+                    str(p["StockCode"]): f"{p['StockCode']} — {p['Description']}" for p in products
+                }
                 selected_stock_code = st.selectbox(
                     "Product",
                     options,

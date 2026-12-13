@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
-from src.utils.ui import st, choose, database, cards, pd
+
+from src.utils.ui import cards, choose, database, pd, st
 
 st.title("Bundle explorer")
 p = choose()

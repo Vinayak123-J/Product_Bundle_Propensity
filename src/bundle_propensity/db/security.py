@@ -31,7 +31,7 @@ def verify_password(password: str, stored_hash: str) -> bool:
         iterations = int(iterations_str)
         salt = bytes.fromhex(salt_hex)
         expected = bytes.fromhex(hash_hex)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return False
 
     computed = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)

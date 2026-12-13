@@ -1,4 +1,4 @@
-from src.utils.ui import st, pd, report, cards
+from src.utils.ui import cards, pd, report, st
 
 r = report()
 st.title("Model performance")

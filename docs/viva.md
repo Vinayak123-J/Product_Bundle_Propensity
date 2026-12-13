@@ -17,3 +17,17 @@
 **What happens if MongoDB stops?** The local app reports the connection problem. The workbook pipeline can still run offline.
 
 **Is the assistant generative?** The campaign assistant matches supported questions to read-only queries. It has no external dependency and gives help for unknown requests. The optional authenticated platform has a separate LLM integration.
+
+## Assistant questions
+
+**What makes an answer grounded?** The assistant retrieves a small evidence table before composing a response. It checks saved model metadata and evaluation values against MongoDB. Missing or inconsistent evidence blocks a performance claim.
+
+**Can a prompt alter MongoDB?** The campaign assistant has no mutation tools. It uses fixed filters and validates IDs. The separate campaign simulator records decisions through explicit buttons.
+
+**What leaves the machine?** With default settings, no provider request is made. Optional providers receive only prepared aggregate text. Customer IDs, audience lists, uploaded histories and raw prompts stay local.
+
+**What if a provider fails or changes a number?** The campaign assistant keeps the local answer. It rejects empty or numerically inconsistent rewrites. Semantic mistakes are still possible, so the evidence remains visible.
+
+**What is the difference between high lift and high customer propensity?** Lift measures co-occurrence relative to independent purchase rates. Propensity estimates a future purchase for one customer and one pair. A high-lift pair may have a small audience.
+
+**Can it answer any question?** No. It supports a bounded set of questions and a frozen catalogue. It cannot demonstrate causal discount response, infer profit without costs or report a classification accuracy that was never measured.

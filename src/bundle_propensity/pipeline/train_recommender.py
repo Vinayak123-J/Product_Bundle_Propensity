@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import pickle
 
 import numpy as np
@@ -19,7 +20,10 @@ from sklearn.metrics import (
 
 from bundle_propensity.config import get_settings
 from bundle_propensity.pipeline.data.loader import load_cleaned_transactions, load_product_catalogue
-from bundle_propensity.pipeline.features.product_features import FEATURE_COLUMNS, build_pair_features
+from bundle_propensity.pipeline.features.product_features import (
+    FEATURE_COLUMNS,
+    build_pair_features,
+)
 
 HORIZON_DAYS = 30
 MIN_HISTORY_DAYS = 90
@@ -94,10 +98,9 @@ def snapshot_pairs(
     negative_population = candidate_count - positive_counts
     pairs["sample_weight"] = 1.0
     negative_mask = pairs["target"].eq(0)
-    pairs.loc[negative_mask, "sample_weight"] = (
-        pairs.loc[negative_mask, "CustomerID"].map(negative_population).fillna(candidate_count)
-        / pairs.loc[negative_mask, "CustomerID"].map(negative_counts)
-    )
+    pairs.loc[negative_mask, "sample_weight"] = pairs.loc[negative_mask, "CustomerID"].map(
+        negative_population
+    ).fillna(candidate_count) / pairs.loc[negative_mask, "CustomerID"].map(negative_counts)
     pairs["snapshot"] = cutoff
     feature_rows = build_pair_features(history, pairs, cutoff)
     feature_rows["target"] = pairs["target"].to_numpy()
@@ -126,7 +129,9 @@ def create_samples(transactions: pd.DataFrame) -> pd.DataFrame:
         frame = snapshot_pairs(transactions, cutoff, rng)
         if not frame.empty:
             sample_frames.append(frame)
-        print(f"Snapshot {index}/{len(snapshots)} ({cutoff.date()}): {len(frame):,} samples")
+        logging.getLogger(__name__).info(
+            f"Snapshot {index}/{len(snapshots)} ({cutoff.date()}): {len(frame):,} samples"
+        )
     if not sample_frames:
         raise ValueError("No customer-product training samples could be generated.")
     samples = pd.concat(sample_frames, ignore_index=True).replace([np.inf, -np.inf], np.nan)
@@ -181,7 +186,9 @@ def train_product_recommender() -> dict:
         "weighted_training_positive_rate": float(np.average(y_train, weights=w_train)),
         "weighted_test_positive_rate": float(np.average(y_test, weights=w_test)),
         "accuracy": float(accuracy_score(y_test, prediction, sample_weight=w_test)),
-        "precision": float(precision_score(y_test, prediction, sample_weight=w_test, zero_division=0)),
+        "precision": float(
+            precision_score(y_test, prediction, sample_weight=w_test, zero_division=0)
+        ),
         "recall": float(recall_score(y_test, prediction, sample_weight=w_test, zero_division=0)),
         "f1": float(f1_score(y_test, prediction, sample_weight=w_test, zero_division=0)),
         "roc_auc": float(roc_auc_score(y_test, probability, sample_weight=w_test)),
@@ -235,9 +242,12 @@ def train_product_recommender() -> dict:
     with settings.recommender_model_path.open("wb") as file:
         pickle.dump(artifact, file)
 
-    print("Saved trained recommendation model:", settings.recommender_model_path)
+    logging.getLogger(__name__).info(
+        "%s %s", "Saved trained recommendation model:", settings.recommender_model_path
+    )
     return metrics
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     train_product_recommender()

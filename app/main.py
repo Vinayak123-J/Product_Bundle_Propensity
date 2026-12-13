@@ -1,8 +1,11 @@
 import sys
+from pathlib import Path
 
-sys.path.insert(0, ".")
+root = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(root), str(root / "src")]
 import streamlit as st
 from pymongo.errors import PyMongoError
+
 from src.utils.ui import database
 
 st.set_page_config(layout="wide")
@@ -19,9 +22,7 @@ pages = [
 ]
 page = st.navigation(
     [
-        st.Page(
-            f"pages/{slug}.py", title=name, icon=f":material/{icon}:", url_path=slug
-        )
+        st.Page(f"pages/{slug}.py", title=name, icon=f":material/{icon}:", url_path=slug)
         for slug, name, icon in pages
     ]
 )
@@ -31,7 +32,8 @@ try:
     if db.runs.find_one({"_id": "retail"}) is None:
         st.warning("No completed run. Run python scripts/load_to_mongo.py first.")
         st.stop()
-    page.run()
+    with st.spinner("Loading campaign data…"):
+        page.run()
 except PyMongoError:
     st.error(
         "MongoDB unavailable. Start the MongoDB service, check MONGO_URI and MONGO_DB in .env, then refresh."

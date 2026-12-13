@@ -1,9 +1,10 @@
+import pandas as pd
 from mlxtend.frequent_patterns import fpgrowth
 from mlxtend.preprocessing import TransactionEncoder
-import pandas as pd
 
 
-def mine(history):
+def mine(history: pd.DataFrame) -> pd.DataFrame:
+    """Mine positive-lift pairs using discovery invoices only."""
     baskets = history.groupby("InvoiceNo").StockCode.unique().tolist()
     encoder = TransactionEncoder().fit(baskets)
     matrix = pd.DataFrame.sparse.from_spmatrix(
@@ -28,8 +29,6 @@ def mine(history):
                     lift=s / (x * y),
                 )
             )
-    return (
-        pd.DataFrame(rows)
-        .sort_values(["support", "bundle"], ascending=[False, True])
-        .head(20)
-    )
+    if not rows:
+        raise ValueError("No positive-lift pairs meet the discovery threshold.")
+    return pd.DataFrame(rows).sort_values(["support", "bundle"], ascending=[False, True]).head(20)

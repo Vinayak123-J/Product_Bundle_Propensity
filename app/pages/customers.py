@@ -1,12 +1,10 @@
-from src.utils.ui import database, st, pd
+from src.utils.ui import database, st
 
 st.title("Customer propensity")
 db = database()
 ids = sorted(db.customers.distinct("CustomerID", {"_id": {"$regex": "^retail:"}}))
 customer = st.selectbox("Customer ID", ids)
-for i, p in enumerate(
-    db.predictions.find({"CustomerID": customer}).sort("probability", -1)
-):
+for i, p in enumerate(db.predictions.find({"CustomerID": customer}).sort("probability", -1)):
     item = db.bundles.find_one({"_id": "retail:" + p["bundle"]})
     with st.container(border=True):
         st.caption(f"RANK {i + 1:02}   /   {p['bundle']}")

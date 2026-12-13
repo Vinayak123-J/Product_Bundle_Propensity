@@ -11,7 +11,9 @@ st.caption(
 with st.container(border=True):
     st.subheader("Account sign in")
     with st.form("login_form", border=False):
-        username = st.text_input("Username", placeholder="Enter your username", key="login_username")
+        username = st.text_input(
+            "Username", placeholder="Enter your username", key="login_username"
+        )
         password = st.text_input(
             "Password",
             type="password",

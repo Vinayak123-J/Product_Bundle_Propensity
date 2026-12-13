@@ -96,10 +96,20 @@ class TestStreamlitApp(unittest.TestCase):
 
     def test_authenticated_admin_pages_and_analytics_render(self):
         with (
-            patch.object(api_client, "fetch_bundles", return_value={"count": 1, "bundles": [MOCK_BUNDLE]}),
-            patch.object(api_client, "export_bundles_csv", return_value=b"bundle_id,name\nabc123,Regency\n"),
-            patch.object(api_client, "fetch_bundle_detail", return_value={"bundle": MOCK_BUNDLE, "events": []}),
-            patch.object(api_client, "fetch_customer_ids", return_value={"count": 1, "customer_ids": [17841]}),
+            patch.object(
+                api_client, "fetch_bundles", return_value={"count": 1, "bundles": [MOCK_BUNDLE]}
+            ),
+            patch.object(
+                api_client, "export_bundles_csv", return_value=b"bundle_id,name\nabc123,Regency\n"
+            ),
+            patch.object(
+                api_client,
+                "fetch_bundle_detail",
+                return_value={"bundle": MOCK_BUNDLE, "events": []},
+            ),
+            patch.object(
+                api_client, "fetch_customer_ids", return_value={"count": 1, "customer_ids": [17841]}
+            ),
             patch.object(
                 api_client,
                 "fetch_decision_for_customer",

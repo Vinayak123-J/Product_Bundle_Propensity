@@ -11,7 +11,9 @@ from bundle_propensity.dashboard.api_client import (
 
 token = st.session_state.get("auth_token", "")
 
-st.caption("Browse saved product bundles, check pricing, and inspect the real evidence behind each offer.")
+st.caption(
+    "Browse saved product bundles, check pricing, and inspect the real evidence behind each offer."
+)
 
 
 @st.dialog("Bundle details & evidence", width="large")

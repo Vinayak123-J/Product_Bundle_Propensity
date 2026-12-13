@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import json
+import logging
 import re
 import uuid
 from typing import Any
@@ -50,7 +50,7 @@ def _format_customer_recommendation_text(fact: dict[str, Any]) -> str:
 
     bundle = fact["bundle"]
     item_lines = "\n".join(
-        f"- **{item['description']}** (`{item['stock_code']}`) — ${item['unit_price']:.2f}"
+        f"- **{item['description']}** (`{item['stock_code']}`) â€” ${item['unit_price']:.2f}"
         for item in bundle["items"]
     )
     rule_line = (
@@ -89,7 +89,7 @@ def _format_bundles_text(fact: dict[str, Any]) -> str:
         ev_txt = f" ({', '.join(parts)})" if parts else ""
         items = ", ".join(f"{n} [{c}]" for c, n in zip(b["product_codes"], b["product_names"]))
         lines.append(
-            f"- **{b['name']}** (`{b['status']}`) — ${b['discounted_price']:.2f} "
+            f"- **{b['name']}** (`{b['status']}`) â€” ${b['discounted_price']:.2f} "
             f"({b['discount_pct']:.0f}% off ${b['bundle_price']:.2f}): {items}{ev_txt}"
         )
     return "\n".join(lines)
@@ -102,9 +102,11 @@ def _format_co_purchase_text(fact: dict[str, Any]) -> str:
         lines = ["Here are the strongest co-purchased product bundles from real basket rules:"]
         for s in fact["suggestions"]:
             ev = s["evidence"]
-            items = ", ".join(f"{n} (`{c}`)" for c, n in zip(s["product_codes"], s["product_names"]))
+            items = ", ".join(
+                f"{n} (`{c}`)" for c, n in zip(s["product_codes"], s["product_names"])
+            )
             lines.append(
-                f"- **{s['name']}** (${s['bundle_price']:.2f}): {items} — "
+                f"- **{s['name']}** (${s['bundle_price']:.2f}): {items} â€” "
                 f"confidence **{ev['confidence']:.1%}**, lift **{ev['lift']:.2f}**, support **{ev['support']:.2%}**."
             )
         return "\n".join(lines)
@@ -115,7 +117,7 @@ def _format_co_purchase_text(fact: dict[str, Any]) -> str:
     lines = ["Top co-purchased product pairings:"]
     for r in rules:
         lines.append(
-            f"- {', '.join(r['antecedent_names'])} → {', '.join(r['consequent_names'])} "
+            f"- {', '.join(r['antecedent_names'])} â†’ {', '.join(r['consequent_names'])} "
             f"(confidence {float(r['confidence']):.1%}, lift {float(r['lift']):.2f}, support {float(r['support']):.2%})"
         )
     return "\n".join(lines)
@@ -126,7 +128,7 @@ def _format_model_quality_text(fact: dict[str, Any]) -> str:
         return "Model evaluation reports are missing. Run the ML pipeline first."
     parts: list[str] = []
     pm = fact.get("propensity_metrics") or {}
-    if pm:
+    if pm and all(pm.get(key) is not None for key in ("roc_auc", "f1", "precision", "recall")):
         parts.append(
             f"**Bundle Propensity Classifier ({pm.get('best_model', 'Unknown')}):** "
             f"ROC-AUC **{pm.get('roc_auc', 0):.4f}**, F1 **{pm.get('f1', 0):.4f}**, "
@@ -134,7 +136,7 @@ def _format_model_quality_text(fact: dict[str, Any]) -> str:
             f"(temporal cutoff {pm.get('temporal_cutoff', 'N/A')})."
         )
     rm = fact.get("recommender_metrics") or {}
-    if rm:
+    if rm and rm.get("roc_auc") is not None:
         parts.append(
             f"**30-Day Product Recommender ({rm.get('model', 'HistGradientBoostingClassifier')}):** "
             f"weighted holdout ROC-AUC **{rm.get('roc_auc', 0):.4f}** "
@@ -214,15 +216,15 @@ class AssistantService:
                             return int(b["evidence"]["source_customer_id"])
         return None
 
-    def _polish_with_llm(self, user_message: str, facts: list[dict[str, Any]], fallback_text: str) -> tuple[str, str]:
-        prompt = (
-            f"User question: {user_message}\n\n"
-            f"Verified backend facts JSON:\n{json.dumps(facts, default=str)[:8000]}\n\n"
-            "Write a concise, friendly answer grounded strictly in the JSON above."
-        )
-        llm_reply = self.llm.generate(SYSTEM_PROMPT, prompt)
-        if llm_reply:
-            return llm_reply, self.llm.provider_name
+    def _polish_with_llm(self, fact: dict[str, Any], fallback_text: str) -> tuple[str, str]:
+        """Only the fixed aggregate quality summary may leave this process."""
+        if fact.get("tool") == "get_model_quality" and fact.get("available"):
+            try:
+                reply = self.llm.generate(SYSTEM_PROMPT, fallback_text)
+                if reply:
+                    return reply, self.llm.provider_name
+            except Exception as exc:
+                logging.getLogger(__name__).warning("Provider unavailable (%s)", type(exc).__name__)
         return fallback_text, "deterministic_fallback"
 
     def chat(
@@ -241,7 +243,8 @@ class AssistantService:
                 username=username,
                 session_id=sid,
                 role="user",
-                content=clean_msg or f"Confirm saving draft bundle '{confirm_draft.get('name', '')}'",
+                content=clean_msg
+                or f"Confirm saving draft bundle '{confirm_draft.get('name', '')}'",
             )
             save_res = self.toolkit.save_confirmed_draft(
                 draft_payload=confirm_draft,
@@ -284,7 +287,7 @@ class AssistantService:
             reply = (
                 "I have read-only access to analytics, recommendations, and the Bundle Store "
                 "(and can only save a new **draft** after you explicitly confirm). "
-                "I cannot approve, archive, delete bundles, or retrain models — please use **Manage Bundles** "
+                "I cannot approve, archive, delete bundles, or retrain models â€” please use **Manage Bundles** "
                 "as an admin or the ML pipeline CLI."
             )
             self._safe_append_chat(
@@ -319,7 +322,9 @@ class AssistantService:
             )
             if not proposal["available"]:
                 reply = f"I couldn't prepare a draft bundle: {proposal['message']}"
-                evidence = [{"tool": "prepare_draft", "available": False, "reason": proposal["message"]}]
+                evidence = [
+                    {"tool": "prepare_draft", "available": False, "reason": proposal["message"]}
+                ]
                 pending = None
             else:
                 draft = proposal["draft_payload"]
@@ -327,7 +332,7 @@ class AssistantService:
                     f"{n} (`{c}`)" for c, n in zip(draft["product_codes"], draft["product_names"])
                 )
                 reply = (
-                    f"I prepared a draft bundle proposal (not saved yet — please confirm below):\n\n"
+                    f"I prepared a draft bundle proposal (not saved yet â€” please confirm below):\n\n"
                     f"- **Name:** {draft['name']}\n"
                     f"- **Items:** {items_str}\n"
                     f"- **Catalogue price:** ${draft['bundle_price']:.2f} "
@@ -338,7 +343,11 @@ class AssistantService:
                 pending = draft
 
             self._safe_append_chat(
-                username=username, session_id=sid, role="assistant", content=reply, evidence_used=evidence
+                username=username,
+                session_id=sid,
+                role="assistant",
+                content=reply,
+                evidence_used=evidence,
             )
             return {
                 "session_id": sid,
@@ -355,7 +364,7 @@ class AssistantService:
             if target_cid is not None:
                 fact = self.toolkit.recommend_for_customer(target_cid)
                 fallback = _format_customer_recommendation_text(fact)
-                reply, provider_used = self._polish_with_llm(clean_msg, [fact], fallback)
+                reply, provider_used = self._polish_with_llm(fact, fallback)
                 self._safe_append_chat(
                     username=username,
                     session_id=sid,
@@ -374,9 +383,13 @@ class AssistantService:
             # Fallback to explaining saved bundles if no customer in context
             fact = self.toolkit.list_saved_bundles(status=None, limit=5)
             fallback = _format_bundles_text(fact)
-            reply, provider_used = self._polish_with_llm(clean_msg, [fact], fallback)
+            reply, provider_used = self._polish_with_llm(fact, fallback)
             self._safe_append_chat(
-                username=username, session_id=sid, role="assistant", content=reply, evidence_used=[fact]
+                username=username,
+                session_id=sid,
+                role="assistant",
+                content=reply,
+                evidence_used=[fact],
             )
             return {
                 "session_id": sid,
@@ -389,7 +402,8 @@ class AssistantService:
 
         # Approved / draft / saved bundles listing
         if "bundle" in lower and any(
-            kw in lower for kw in ("approved", "draft", "archived", "store", "saved", "show", "list")
+            kw in lower
+            for kw in ("approved", "draft", "archived", "store", "saved", "show", "list")
         ):
             status_filter: str | None = "approved"
             if "draft" in lower:
@@ -400,9 +414,13 @@ class AssistantService:
                 status_filter = None
             fact = self.toolkit.list_saved_bundles(status=status_filter, limit=10)
             fallback = _format_bundles_text(fact)
-            reply, provider_used = self._polish_with_llm(clean_msg, [fact], fallback)
+            reply, provider_used = self._polish_with_llm(fact, fallback)
             self._safe_append_chat(
-                username=username, session_id=sid, role="assistant", content=reply, evidence_used=[fact]
+                username=username,
+                session_id=sid,
+                role="assistant",
+                content=reply,
+                evidence_used=[fact],
             )
             return {
                 "session_id": sid,
@@ -414,12 +432,19 @@ class AssistantService:
             }
 
         # Model evaluation / backtest / accuracy
-        if any(kw in lower for kw in ("model", "good", "accuracy", "roc", "auc", "metric", "backtest", "proof")):
+        if any(
+            kw in lower
+            for kw in ("model", "good", "accuracy", "roc", "auc", "metric", "backtest", "proof")
+        ):
             fact = self.toolkit.get_model_quality()
             fallback = _format_model_quality_text(fact)
-            reply, provider_used = self._polish_with_llm(clean_msg, [fact], fallback)
+            reply, provider_used = self._polish_with_llm(fact, fallback)
             self._safe_append_chat(
-                username=username, session_id=sid, role="assistant", content=reply, evidence_used=[fact]
+                username=username,
+                session_id=sid,
+                role="assistant",
+                content=reply,
+                evidence_used=[fact],
             )
             return {
                 "session_id": sid,
@@ -433,12 +458,18 @@ class AssistantService:
         # Co-purchased products / association rules
         stock_match = _STOCK_CODE_RE.search(clean_msg)
         stock_code = stock_match.group(1) if stock_match else None
-        if stock_code or any(kw in lower for kw in ("together", "pair", "rule", "bought", "product", "recommend")):
+        if stock_code or any(
+            kw in lower for kw in ("together", "pair", "rule", "bought", "product", "recommend")
+        ):
             fact = self.toolkit.get_co_purchased_products(stock_code=stock_code, limit=5)
             fallback = _format_co_purchase_text(fact)
-            reply, provider_used = self._polish_with_llm(clean_msg, [fact], fallback)
+            reply, provider_used = self._polish_with_llm(fact, fallback)
             self._safe_append_chat(
-                username=username, session_id=sid, role="assistant", content=reply, evidence_used=[fact]
+                username=username,
+                session_id=sid,
+                role="assistant",
+                content=reply,
+                evidence_used=[fact],
             )
             return {
                 "session_id": sid,
@@ -454,15 +485,19 @@ class AssistantService:
         rules_fact = self.toolkit.get_co_purchased_products(limit=3)
         reply = (
             "I can help you explore real bundle recommendations and store offers. Try asking:\n"
-            "- **\"Suggest a bundle for customer 17841\"**\n"
-            "- **\"Which products are bought together?\"**\n"
-            "- **\"Show approved bundles\"**\n"
-            "- **\"How good is the model?\"**\n"
-            "- **\"Save a draft bundle for customer 17841\"** (I will ask you to confirm first)"
+            '- **"Suggest a bundle for customer 17841"**\n'
+            '- **"Which products are bought together?"**\n'
+            '- **"Show approved bundles"**\n'
+            '- **"How good is the model?"**\n'
+            '- **"Save a draft bundle for customer 17841"** (I will ask you to confirm first)'
         )
         evidence = [bundles_fact, rules_fact]
         self._safe_append_chat(
-            username=username, session_id=sid, role="assistant", content=reply, evidence_used=evidence
+            username=username,
+            session_id=sid,
+            role="assistant",
+            content=reply,
+            evidence_used=evidence,
         )
         return {
             "session_id": sid,

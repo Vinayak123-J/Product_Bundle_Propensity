@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import pickle
 
 import pandas as pd
@@ -62,13 +63,19 @@ def train_propensity_models() -> dict:
             [
                 ("imputer", SimpleImputer(strategy="median")),
                 ("scaler", StandardScaler()),
-                ("model", LogisticRegression(max_iter=1000, class_weight="balanced", random_state=42)),
+                (
+                    "model",
+                    LogisticRegression(max_iter=1000, class_weight="balanced", random_state=42),
+                ),
             ]
         ),
         "Decision Tree": Pipeline(
             [
                 ("imputer", SimpleImputer(strategy="median")),
-                ("model", DecisionTreeClassifier(max_depth=8, class_weight="balanced", random_state=42)),
+                (
+                    "model",
+                    DecisionTreeClassifier(max_depth=8, class_weight="balanced", random_state=42),
+                ),
             ]
         ),
         "Random Forest": Pipeline(
@@ -171,10 +178,11 @@ def train_propensity_models() -> dict:
             settings.feature_importance_path, index=False
         )
 
-    print("Best propensity model:", best_name)
-    print("Saved model:", settings.propensity_model_path)
+    logging.getLogger(__name__).info("%s %s", "Best propensity model:", best_name)
+    logging.getLogger(__name__).info("%s %s", "Saved model:", settings.propensity_model_path)
     return results
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     train_propensity_models()

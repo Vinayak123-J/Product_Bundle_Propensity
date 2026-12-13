@@ -20,7 +20,9 @@ if user.get("role") != "admin":
     st.error("Admin access is required to edit, approve, or archive bundles.")
     st.stop()
 
-st.caption("Edit draft or approved bundles, publish offers to the store, archive old ones, and export CSV.")
+st.caption(
+    "Edit draft or approved bundles, publish offers to the store, archive old ones, and export CSV."
+)
 
 with st.container(border=True):
     f1, f2, f3 = st.columns([2, 2, 1.5], vertical_alignment="bottom")

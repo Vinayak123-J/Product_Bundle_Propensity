@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import pickle
 
 import pandas as pd
@@ -49,9 +50,9 @@ def transform_features() -> dict:
     transformed[target] = y
     transformed.to_csv(settings.transformed_customer_features_path, index=False)
     X_minmax.to_csv(settings.minmax_customer_features_path, index=False)
-    pd.DataFrame(
-        reduced, columns=[f"PC{i + 1}" for i in range(reduced.shape[1])]
-    ).to_csv(settings.pca_components_path, index=False)
+    pd.DataFrame(reduced, columns=[f"PC{i + 1}" for i in range(reduced.shape[1])]).to_csv(
+        settings.pca_components_path, index=False
+    )
 
     with settings.feature_scalers_path.open("wb") as file:
         pickle.dump({"standard_scaler": standard, "minmax_scaler": minimum}, file)
@@ -73,8 +74,10 @@ def transform_features() -> dict:
         )
     )
 
-    print("Mutual Information selected features:", selected)
-    print("Saved transformed data:", settings.transformed_customer_features_path)
+    logging.getLogger(__name__).info("%s %s", "Mutual Information selected features:", selected)
+    logging.getLogger(__name__).info(
+        "%s %s", "Saved transformed data:", settings.transformed_customer_features_path
+    )
     return {
         "selected_features": selected,
         "explained_variance_ratio": pca.explained_variance_ratio_.tolist(),
@@ -83,4 +86,5 @@ def transform_features() -> dict:
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     transform_features()

@@ -113,8 +113,7 @@ else:
             icon=":material/find_in_page:",
             url_path="missing_values",
             help=(
-                "Column-level missing value counts and percentages across the raw "
-                "source dataset."
+                "Column-level missing value counts and percentages across the raw source dataset."
             ),
         ),
         st.Page(
@@ -213,8 +212,7 @@ else:
             icon=":material/inventory_2:",
             url_path="product_catalogue",
             help=(
-                "Browse, search, sort, and export the complete source StockCode "
-                "product catalogue."
+                "Browse, search, sort, and export the complete source StockCode product catalogue."
             ),
         ),
         st.Page(
@@ -236,7 +234,9 @@ else:
     current_page = st.navigation(pages, position="sidebar")
 
     with st.sidebar:
-        st.caption(f"Signed in as **{current_user.get('username', 'user')}** ({current_user.get('role', 'viewer')})")
+        st.caption(
+            f"Signed in as **{current_user.get('username', 'user')}** ({current_user.get('role', 'viewer')})"
+        )
         if st.button("Sign out", icon=":material/logout:", key="sidebar_signout"):
             st.session_state["auth_token"] = None
             st.session_state["auth_user"] = None

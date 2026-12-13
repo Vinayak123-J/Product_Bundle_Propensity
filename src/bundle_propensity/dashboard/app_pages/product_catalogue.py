@@ -59,9 +59,7 @@ try:
         f"Page {int(page_number)} of {total_pages}"
     )
     if int(page_number) != 1:
-        catalogue_page = fetch_products(
-            product_search, sort_choice, int(page_number), page_size
-        )
+        catalogue_page = fetch_products(product_search, sort_choice, int(page_number), page_size)
 
     products_df = pd.DataFrame(catalogue_page["products"])
     if products_df.empty:

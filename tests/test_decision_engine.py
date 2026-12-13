@@ -8,7 +8,6 @@ from bundle_propensity.api.services.decision_engine_service import DecisionEngin
 from bundle_propensity.api.services.recommendation_service import load_transactions
 from bundle_propensity.pipeline.backtest_decision_engine import run_leakage_free_backtest
 from bundle_propensity.pipeline.decision_engine import (
-    decide_customer_bundle,
     simulate_bundle_profit,
 )
 
@@ -46,12 +45,40 @@ def _synthetic_transactions(future_variant: str = "normal") -> pd.DataFrame:
         # Inject completely different future products, huge quantities, and extra days
         for cid in range(1, 21):
             inv_id += 1
-            rows.append((str(inv_id), "LEAK_999", "Future Only Item", 500, 999.0, cid, future_start + pd.Timedelta(days=5)))
-            rows.append((str(inv_id), "LEAK_888", "Future Only Pair", 500, 999.0, cid, future_start + pd.Timedelta(days=5)))
+            rows.append(
+                (
+                    str(inv_id),
+                    "LEAK_999",
+                    "Future Only Item",
+                    500,
+                    999.0,
+                    cid,
+                    future_start + pd.Timedelta(days=5),
+                )
+            )
+            rows.append(
+                (
+                    str(inv_id),
+                    "LEAK_888",
+                    "Future Only Pair",
+                    500,
+                    999.0,
+                    cid,
+                    future_start + pd.Timedelta(days=5),
+                )
+            )
 
     df = pd.DataFrame(
         rows,
-        columns=["InvoiceNo", "StockCode", "Description", "Quantity", "UnitPrice", "CustomerID", "InvoiceDate"],
+        columns=[
+            "InvoiceNo",
+            "StockCode",
+            "Description",
+            "Quantity",
+            "UnitPrice",
+            "CustomerID",
+            "InvoiceDate",
+        ],
     )
     df["Revenue"] = df["Quantity"] * df["UnitPrice"]
     return df

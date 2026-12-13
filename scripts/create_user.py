@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import logging
 
 from bundle_propensity.db import MongoStore, UserRepository
 
@@ -19,8 +20,11 @@ def main() -> None:
     if not store.is_connected:
         raise SystemExit("Error: MongoDB is not connected.")
     user = UserRepository(store).create_user(args.username, password, role=args.role)
-    print(f"Created user '{user['username']}' with role '{user['role']}'.")
+    logging.getLogger(__name__).info(
+        f"Created user '{user['username']}' with role '{user['role']}'."
+    )
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     main()
